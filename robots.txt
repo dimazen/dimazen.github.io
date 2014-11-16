@@ -1,4 +1,4 @@
 User-agent: *
-Disallow: 
+Disallow:
 
-Sitemap: http://dimazen.github.io/sitemap.xml 
+Sitemap: https://dimazen.github.io/sitemap.xml
