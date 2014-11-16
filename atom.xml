@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <feed xmlns="http://www.w3.org/2005/Atom">
 
-  <title><![CDATA[iOS on Zen]]></title>
+  <title><![CDATA[Zen-Dev blog]]></title>
   <link href="http://dimazen.github.io/atom.xml" rel="self"/>
   <link href="http://dimazen.github.io/"/>
-  <updated>2014-11-16T20:30:01+02:00</updated>
+  <updated>2014-11-16T20:40:38+02:00</updated>
   <id>http://dimazen.github.io/</id>
   <author>
     <name><![CDATA[Dima Zen]]></name>
