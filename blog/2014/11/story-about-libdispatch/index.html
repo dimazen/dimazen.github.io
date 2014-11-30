@@ -230,7 +230,7 @@ Haven&rsquo;t seen them before :)</p></blockquote>
 
 <p>Under the hood all the <code>OS_object</code> does is perform memory management handling by passing <code>retain</code>, <code>release</code> to os-object-specific retain count implementation and disposing handling. Also there is some weak-references handling, but to be honest i haven&rsquo;t dig it a lot, since it is out of topic.</p>
 
-<p>As you remember Obj-C support for <code>libdispatch</code> implemented atop of cross-platrorm C core. Therefore in order to utilize single memory management code they simply pass all the retain-release calls to os-specific functions like <code>_os_object_retain</code> and <code>_os_object_release</code> correspondingly.</p>
+<p>As you remember Obj-C support for <code>libdispatch</code> implemented atop of cross-platform C core. Therefore in order to utilize single memory management code they simply pass all the retain-release calls to os-specific functions like <code>_os_object_retain</code> and <code>_os_object_release</code> correspondingly.</p>
 
 <blockquote><p>Curious about implementation details? Check out <a href="http://opensource.apple.com/source/libdispatch/libdispatch-442.1.4/src/object.m">OS_object</a> and <a href="http://opensource.apple.com/source/libdispatch/libdispatch-442.1.4/src/object.c">memory management details</a></p></blockquote>
 
