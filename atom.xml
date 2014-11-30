@@ -4,7 +4,7 @@
   <title><![CDATA[iOS on Zen]]></title>
   <link href="http://dimazen.github.io/atom.xml" rel="self"/>
   <link href="http://dimazen.github.io/"/>
-  <updated>2014-11-30T22:09:15+02:00</updated>
+  <updated>2014-11-30T22:16:58+02:00</updated>
   <id>http://dimazen.github.io/</id>
   <author>
     <name><![CDATA[Dima Zen]]></name>
@@ -20,15 +20,15 @@
     <id>http://dimazen.github.io/blog/2014/11/story-about-libdispatch</id>
     <content type="html"><![CDATA[<h3>Intro</h3>
 
-<p>Once upon a time I got interested in reason of why dispatch_object and ARC are compatible. It was about 2 years ago and since that moment i totally forgot about anything related to dispatch_queue and ARC.  However, about a week ago Autocomplete added <code>[queue isKindOfClass:]</code> for <code>dispatch_queue_t</code> by accident. Moreover - no errors or warning was produced!</p>
+<p>Once upon a time I got interested in reason of why dispatch_object and ARC are compatible. It was about 2 years ago and since that moment I totally forgot about anything related to dispatch_queue and ARC.  However, about a week ago Autocomplete added <code>[queue isKindOfClass:]</code> for <code>dispatch_queue_t</code> by accident. Moreover - no errors or warning was produced!</p>
 
-<p>Thats confused me for a moment but when i went to the declaration everything start to fall into place. So this post is all about my weekend&rsquo;s evening :)</p>
+<p>Thats confused me for a moment but when I went to the declaration everything start to fall into place. So this post is all about my weekend&rsquo;s evening :)</p>
 
 <h3>A little bit of history</h3>
 
 <p>Going back to 2011 Apple introduces <a href="http://en.wikipedia.org/wiki/Automatic_Reference_Counting">ARC</a> - users don&rsquo;t have to use <code>retain</code>, <code>release</code> or <code>autorelease</code> anymore, weak references available, developers happy.</p>
 
-<p>Year later with announce of iOS 6 Apple moving <code>dispatch_object</code> unders ARC as well. It means no more <code>dispatch_release</code> and <code>dispatch_retain</code>! Memory management code is not identical for ARC and non-ARC environment but the everything else is the same!</p>
+<p>Year later with announce of iOS 6 Apple moving <code>dispatch_object</code> unders ARC as well. It means no more <code>dispatch_release</code> and <code>dispatch_retain</code>! Memory management code is not identical for ARC and non-ARC environment but everything else is the same!</p>
 
 <p>So how they did it?</p>
 
@@ -42,9 +42,9 @@
 </span></code></pre></td></tr></table></div></figure>
 
 
-<p>Looking to <code>DISPATCH_DECL</code> declaration we can found huge number of #if, which helps to emit different code for every environment: C, Objective-C and C++.</p>
+<p>Looking at <code>DISPATCH_DECL</code> declaration we can found huge number of #if defines, which help to emit different code for every environment: C, Objective-C and C++.</p>
 
-<p>Going forward i would like to highlight part of libdispatch&rsquo;s inheritance structure: root <code>os_object</code>, which provides basic memory management functionality. Then <code>dispatch_object</code> - root for <code>libdispatch</code> and number of <em>inherited</em> objects like <code>dispatch_queue</code>, <code>dispatch_group</code> and so on. We need to understand, that under C this <em>inheritance</em> is a fake because of C-lang nature, but the overall structure should be the same for all 3 langs.</p>
+<p>Going forward I would like to highlight part of libdispatch&rsquo;s inheritance structure: root <code>os_object</code>, which provides basic memory management functionality. Then <code>dispatch_object</code> - root for <code>libdispatch</code> and number of <em>inherited</em> objects like <code>dispatch_queue</code>, <code>dispatch_group</code> and so on. We need to understand, that under C this <em>inheritance</em> is a fake because of C-lang nature, but the overall structure should be the same for all 3 langs.</p>
 
 <h3><code>NSObject&lt;OS_dispatch_object&gt; * aka dispatch_object_t</code></h3>
 
@@ -100,12 +100,12 @@
 
 <h3><code>@interface OS_object</code></h3>
 
-<p>So behind <code>dispatch_name_t</code> lies <code>NSObject&lt;OS_dispatch_name&gt;</code>. But debugger says about <code>OS_dispatch_name</code>, as a class not a protocol. Looks like someone is hidding the real declaration from us! Fortunately, <a href="http://www.opensource.apple.com/source/libdispatch/libdispatch-442.1.4/">libdispatch is Open Source</a> and we can find out, who are those <code>OS_dispatch_object</code>s guys are. We&rsquo;re looking for some macros or declaration regarding <code>dispatch_object</code> or similar.</p>
+<p>So behind <code>dispatch_name_t</code> lies <code>NSObject&lt;OS_dispatch_name&gt;</code>. But debugger says about <code>OS_dispatch_name</code>, as a class not a protocol. Looks like someone is hidding the real declaration from us! Fortunately, <a href="http://www.opensource.apple.com/source/libdispatch/libdispatch-442.1.4/">libdispatch is Open Source</a> and we can find out, who those <code>OS_dispatch_object</code>s guys are. We&rsquo;re looking for some macros or declaration regarding <code>dispatch_object</code> or similar.</p>
 
 <blockquote><p>You can <a href="http://www.opensource.apple.com/tarballs/libdispatch/libdispatch-442.1.4.tar.gz">download libdispatch</a> and inspect source on your own. It contains a lot of stuff to look at! For example list of supported platforms has: macosx, iphoneos, iphoneossimulator, <strong>iphoneosnano</strong>, <strong>iphoneosnanosimulator</strong>.
 Haven&rsquo;t seen them before :)</p></blockquote>
 
-<p>After some inspection i found, that there are some macros, which defines OS_dispatch_* classes. Lets open <code>dispatch_internal.h</code>. There we can find <code>DISPATCH_CLASS_DECL(queue);</code> among other stuff. Jump to definition opens <code>object_internal.h</code></p>
+<p>After some inspection I found, that there are some macros, which define OS_dispatch_* classes. Lets open <code>dispatch_internal.h</code>. There we can find <code>DISPATCH_CLASS_DECL(queue);</code> among other stuff. Jump to definition opens <code>object_internal.h</code></p>
 
 <figure class='code'><div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
 </pre></td><td class='code'><pre><code class='objc'><span class='line'><span class="cp">#define DISPATCH_CLASS_DECL(name) DISPATCH_SUBCLASS_DECL(name, dispatch_object)</span>
@@ -386,7 +386,7 @@ Now it is time to expand already mentioned <code>dispatch_object_vtable_s</code>
 </span></code></pre></td></tr></table></div></figure>
 
 
-<p>As you can see from Apple&rsquo;s comment the vtable holds dispatch-specific fields as well as reserved space for Obj-C compiler-generated structure, which one is prefixed by <code>OBJC_CLASS_$_</code>. <code>dispatch_object_s</code> in turn mimics <code>NSObject</code> where <em>isa</em> pointer comes as a first field.</p>
+<p>As you can see from Apple&rsquo;s comment the vtable holds dispatch-specific fields as well as reserves space for Obj-C compiler-generated structure, which one is prefixed by <code>OBJC_CLASS_$_</code>. <code>dispatch_object_s</code> in turn mimics <code>NSObject</code> where <em>isa</em> pointer comes as a first field.</p>
 
 <blockquote><p><a href="https://developer.apple.com/library/ios/documentation/Cocoa/Conceptual/ObjCRuntimeGuide/Articles/ocrtHowMessagingWorks.html">When a new object is created, memory for it is allocated, and its instance variables are initialized. First among the object’s variables is a pointer to its class structure. This pointer, called isa, gives the object access to its class and, through the class, to all the classes it inherits from.</a></p></blockquote>
 
