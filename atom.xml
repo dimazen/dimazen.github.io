@@ -4,7 +4,7 @@
   <title><![CDATA[iOS on Zen]]></title>
   <link href="http://dimazen.github.io/atom.xml" rel="self"/>
   <link href="http://dimazen.github.io/"/>
-  <updated>2014-11-30T22:18:29+02:00</updated>
+  <updated>2014-11-30T22:27:22+02:00</updated>
   <id>http://dimazen.github.io/</id>
   <author>
     <name><![CDATA[Dima Zen]]></name>
@@ -145,7 +145,7 @@ Haven&rsquo;t seen them before :)</p></blockquote>
 
 <p>Under the hood all the <code>OS_object</code> does is perform memory management handling by passing <code>retain</code>, <code>release</code> to os-object-specific retain count implementation and disposing handling. Also there is some weak-references handling, but to be honest i haven&rsquo;t dig it a lot, since it is out of topic.</p>
 
-<p>As you remember Obj-C support for <code>libdispatch</code> implemented atop of cross-platform C core. Therefore in order to utilize single memory management code they simply pass all the retain-release calls to os-specific functions like <code>_os_object_retain</code> and <code>_os_object_release</code> correspondingly.</p>
+<p>As you remember Obj-C support for <code>libdispatch</code> implemented atop of cross-platform C core. Therefore in order to utilize single memory management code they simply pass all the retain-release calls to os-specific functions like <code>_os_object_retain</code> and <code>_os_object_release</code> respectively.</p>
 
 <blockquote><p>Curious about implementation details? Check out <a href="http://opensource.apple.com/source/libdispatch/libdispatch-442.1.4/src/object.m">OS_object</a> and <a href="http://opensource.apple.com/source/libdispatch/libdispatch-442.1.4/src/object.c">memory management details</a></p></blockquote>
 
@@ -177,7 +177,7 @@ Haven&rsquo;t seen them before :)</p></blockquote>
 </span></code></pre></td></tr></table></div></figure>
 
 
-<p>Things gets interesting here! Besides class declaration there are 2 extra structures, which is used during allocation! But before we look at how these structures are actually used, I would like to reveal implementation of OS_dispatch_object first:</p>
+<p>Things get interesting here! Besides class declaration there are 2 extra structures, which is used during allocation! But before we look at how these structures are actually used, I would like to reveal implementation of OS_dispatch_object first:</p>
 
 <figure class='code'><figcaption><span>object.m </span></figcaption>
 <div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
@@ -331,7 +331,7 @@ Haven&rsquo;t seen them before :)</p></blockquote>
 </span></code></pre></td></tr></table></div></figure>
 
 
-<p>This code should be much more verbous. Useful for us here is the explanation of the meaning of <code>&amp;_dispatch_queue_vtable</code>.
+<p>This code should be much more verbose. Useful for us here is the explanation of the meaning of <code>&amp;_dispatch_queue_vtable</code>.
 Now it is time to expand already mentioned <code>dispatch_object_vtable_s</code> and <code>dispatch_object_s</code>:</p>
 
 <figure class='code'><figcaption><span>object_internal.h </span></figcaption>
@@ -440,7 +440,7 @@ Now it is time to expand already mentioned <code>dispatch_object_vtable_s</code>
 <p><img class="center" src="http://dimazen.github.io/images/story_about_libdispatch/objc_class_layout.png"></p>
 
 <p>Linker co-locate <code>dispatch_object_vtable_s</code> and <code>OS_dispatch_object</code> at the same address within Mach-O executable. Therefore pointer to vtable gets treated by Obj-C Runtime as a <em>Class</em>.
-Unfortunately I was unable to reproduce the same behaviour in my sample app. Search on the web lists mostly Apple&rsquo;s OpenSource website.</p>
+Unfortunately I was unable to reproduce the same behaviour in my sample app. Search on the web lists mostly Apple&rsquo;s OpenSource website. Hope someone from readers will get more lucky there.</p>
 
 <h3>Summary</h3>
 
