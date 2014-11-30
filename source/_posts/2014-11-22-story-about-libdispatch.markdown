@@ -1,16 +1,14 @@
 ---
-published: true
-
-titlecase: false
 layout: post
 title: "Story about libdispatch"
-date: 2014-11-22 19:56:32 +0200
+date: 2014-11-30 22:00:00 +0200
 comments: true
-categories: [Memory, ARC, GCD]
+categories: [internals]
+tags: [libdispatch, alloc, fun]
 ---
 
 ### Intro
-Once upon a time i got interested in reason of why dispatch_object and ARC are compatible. It was about 2 years ago and since that moment i totally forgot about anything related to dispatch_queue and ARC.  However, about a week ago Autocomplete added `[queue isKindOfClass:]` for `dispatch_queue_t` by accident. Moreover - no errors or warning was produced!
+Once upon a time I got interested in reason of why dispatch_object and ARC are compatible. It was about 2 years ago and since that moment i totally forgot about anything related to dispatch_queue and ARC.  However, about a week ago Autocomplete added `[queue isKindOfClass:]` for `dispatch_queue_t` by accident. Moreover - no errors or warning was produced!
 
 Thats confused me for a moment but when i went to the declaration everything start to fall into place. So this post is all about my weekend's evening :)
 
@@ -34,8 +32,8 @@ Looking to `DISPATCH_DECL` declaration we can found huge number of #if, which he
 Going forward i would like to highlight part of libdispatch's inheritance structure: root `os_object`, which provides basic memory management functionality. Then `dispatch_object` - root for `libdispatch` and number of _inherited_ objects like `dispatch_queue`, `dispatch_group` and so on. We need to understand, that under C this _inheritance_ is a fake because of C-lang nature, but the overall structure should be the same for all 3 langs.
 
 
-### `NSObject<OS_dispatch_object> *` aka `dispatch_object_t`
-For Objective-C if we print object's description in debugger the `OS_dispatch_queue` class will be revealed. Superclass - `OS_dispatch_object`. And it is totally not surprising from declaration of 'DISPATCH_DECL' which is in fact a macro for `OS_OBJECT_DECL_SUBCLASS(name, dispatch_object)`:
+### `NSObject<OS_dispatch_object> * aka dispatch_object_t`
+For Objective-C if we print object's description in debugger the `OS_dispatch_queue` class will be revealed. Superclass - `OS_dispatch_object`. And it is totally not surprising from declaration of `DISPATCH_DECL` which is in fact a macro for `OS_OBJECT_DECL_SUBCLASS(name, dispatch_object)`:
 {% codeblock lang:objc object.h %}
 #if OS_OBJECT_USE_OBJC
 #import <objc/NSObject.h>
@@ -51,10 +49,10 @@ For Objective-C if we print object's description in debugger the `OS_dispatch_qu
 As you can see any `dispatch_object`'s subclass declared as:
 
 {% codeblock lang:objc %}
-@protocol OS_name <OS_dispatch_object>
+@protocol OS_dispatch_subclass <OS_dispatch_object>
 @end
 
-typedef NSObject<OS_name> *name_t;
+typedef NSObject<OS_dispatch_subclass> *dispatch_subclass_t;
 {% endcodeblock %}
 
 Whereas `dispatch_object` declared as:
@@ -151,15 +149,16 @@ Things gets interesting here! Besides class declaration there are 2 extra struct
 As you can see main purpose of this class is to perform some extra cleanup during disposing. Also `-init` implemented in such a funny way because of all allocation and initialization done in corresponding C-functions, like `dispatch_queue_create`.
 
 ### Allocation and Init
-So what about init? How it looks like? Lets take a look at `dispatch_queue_t` as most used dispatch object (as for me):
+Briefly reader should be aware of two separate versions of alloc-code which are separated by #define checks: C version with `calloc` and the one we're going to review in a moment - Obj-C.
 
-> For this post i'll simplify code in `dispatch_queue_create`, since we're interested only in how allocation works in order to understand Objective-C compatibility nature.
+Lets jump to one of the well-known functions - `dispatch_queue_create`:
+
+> I deliberately simplifying and inlining alloc code since we're interested only in how Obj-C compatibility implemented.
 
 {% codeblock lang:objc %}
 dispatch_queue_t dispatch_queue_create(const char *label, dispatch_queue_attr_t attr)
 {
 	dispatch_queue_t dq = _dispatch_alloc(&_dispatch_queue_vtable, sizeof(struct dispatch_queue_s));
-	_dispatch_queue_init(dq);
 
 	// ...
 
@@ -168,15 +167,8 @@ dispatch_queue_t dispatch_queue_create(const char *label, dispatch_queue_attr_t 
 {% endcodeblock %}
 
 {% codeblock lang:objc %}
-
 void *_dispatch_alloc(const void *vtable, size_t size)
 {
-	return _os_object_alloc_realized(vtable, size);
-}
-
-_os_object_t _os_object_alloc_realized(const void *cls, size_t size)
-{
-	// size check
 	return _os_objc_alloc(cls, size);
 }
 
@@ -187,18 +179,16 @@ id _os_objc_alloc(Class cls, size_t size)
 	obj = class_createInstance(cls, size);
 	return obj;
 }
-
 {% endcodeblock %}
 
-As before there are two versions for alloc: one uses `calloc` and the one we're reviewing - `class_createInstance` for C and Obj-C correspondingly. For clarity and simplicity of understanding lets inline allocation into `dispatch_queue_create`:
+For clarity and simplicity of understanding lets inline allocation:
 
 {% codeblock lang:objc %}
 dispatch_queue_t dispatch_queue_create(const char *label, dispatch_queue_attr_t attr)
 {
 	size_t isa_size = sizeof(((struct _os_object_s *)NULL)->os_obj_isa);
-	size_t extra_instance_size = sizeof(struct dispatch_queue_s) - isa_size;
-	dispatch_queue_t dq = class_createInstance(&_dispatch_queue_vtable, extra_instance_size);
-	_dispatch_queue_init(dq);
+	size_t extra_size = sizeof(struct dispatch_queue_s) - isa_size;
+	dispatch_queue_t dq = class_createInstance(&_dispatch_queue_vtable, extra_size);
 
 	// ...
 
@@ -206,14 +196,26 @@ dispatch_queue_t dispatch_queue_create(const char *label, dispatch_queue_attr_t 
 }
 {% endcodeblock %}
 
-What? Create instance of class that is actually a pointer to structure? Are you serious? In order to understand this line of code we need to expand `vtable`, that i've collapsed during `OS_dispatch_object` description. As you may guess there is a version of `dispatch_*_vtable` and `dispatch_*_s` for every dispatch object. Here, for example, declaration for `dispatch_object_t`:
+It is time to reveal meaning of 'dispatch_object_vtable_s'. To be honest I was confused for a minute when opened this function for the first time. I hope you remember `dispatch_object_vtable_s` and `dispatch_object_s`. But before line-by-line description I'd like to show you, how 'dispatch_data_t' gets allocated:
+
+{% codeblock lang:objc %}
+dispatch_data_t _dispatch_data_alloc(size_t n, size_t extra)
+{
+	size_t extra_size = /* some size computation */
+	dispatch_queue_t dq = class_createInstance((Class)&OBJC_CLASS_$_OS_dispatch_data, extra_size);
+
+	return data;
+}
+{% endcodeblock %}
+
+This code should be much more verbous. Useful for us here is the explanation of the meaning of `&_dispatch_queue_vtable`.
+Now it is time to expand already mentioned `dispatch_object_vtable_s` and `dispatch_object_s`:
 
 {% codeblock lang:objc object_internal.h %}
-
 struct dispatch_object_s;
 
 extern struct dispatch_object_vtable_s {
-	// APPL: Must match size of compiler-generated OBJC_CLASS structure rdar://10640168
+	// Apple: Must match size of compiler-generated OBJC_CLASS structure rdar://10640168
 	void *_os_obj_objc_class_t[5];
 
 	unsigned long const do_type;
@@ -236,36 +238,55 @@ struct dispatch_object_s {
 };
 {% endcodeblock %}
 
-Does *relationship* of `struct` and `vtable` remind you anything? `vtable` used as a `Class` and the first field of `struct` is a pointer to `vtable`? Thats exactly what `NSObject` with `Class` does!
+As you can see from Apple's comment the vtable holds dispatch-specific fields as well as reserved space for Obj-C compiler-generated structure, which one is prefixed by `OBJC_CLASS_$_`. `dispatch_object_s` in turn mimics `NSObject` where *isa* pointer comes as a first field.
 
 >[When a new object is created, memory for it is allocated, and its instance variables are initialized. First among the object’s variables is a pointer to its class structure. This pointer, called isa, gives the object access to its class and, through the class, to all the classes it inherits from.](https://developer.apple.com/library/ios/documentation/Cocoa/Conceptual/ObjCRuntimeGuide/Articles/ocrtHowMessagingWorks.html)
 
-Knowing the essence of `dispatch_*_vtable` and `dispatch_*_s` lets go through allocation of `dispatch_queue_t` one more time:
-
-{% codeblock land:objc %}
-size_t isa_size = sizeof(((struct _os_object_s *)NULL)->os_obj_isa);
-{% endcodeblock %}
-Size of isa pointer.
-
-{% codeblock land:objc %}
-size_t extra_instance_size = sizeof(struct dispatch_queue_s) - isa_size;
-{% endcodeblock %}
-Size of class instance expect isa pointer.
-
-{% codeblock land:objc %}
-dispatch_queue_t dq = class_createInstance(&_dispatch_queue_vtable, extra_instance_size);
-{% endcodeblock %}
-New `OS_dispatch_queue` object allocated. Why do we need extra size here? Size of `dispatch_object_s` is 56 bytes (64-bits machine). However `OS_dispatch_queue` class doesn't have anything except isa pointer and instance size is equal to `sizeof(isa)`. For this case Obj-C runtime allow us to allocate extra bytes:
-
-
-
-Does 'dispatch_object_s' remind you anything? I will not beat around the bush: as you may notice there is a comment within `dispatch_object_vtable_s` declaration, which says to honor generated Obj-C class structure. This is done for one trick, when `dispatch_queue_vtable_s` gets co-located with `OS_dispatch_queue` class structure via linker ordering and aliases. In `libdispatch.xcconfig` we can reveal them under `OBJC_LDFLAGS` key:
+Knowing the essence of `dispatch_*_vtable_s` and `dispatch_*_s` lets go through allocation of `dispatch_queue_t` one more time:
 
 {% codeblock lang:objc %}
-OBJC_LDFLAGS = -Wl,-upward-lobjc
--Wl,-order_file,$(SRCROOT)/xcodeconfig/libdispatch.order
--Wl,-alias_list,$(SRCROOT)/xcodeconfig/libdispatch_objc.aliases
--Wl,-unexported_symbols_list,$(SRCROOT)/xcodeconfig/libdispatch.unexport
+size_t isa_size = sizeof(((struct _os_object_s *)NULL)->os_obj_isa);
+size_t extra_size = sizeof(struct dispatch_queue_s) - isa_size;
+dispatch_queue_t dq = class_createInstance(&_dispatch_queue_vtable, extra_size);
 {% endcodeblock %}
 
-I'd like to highlight content of the
+The best way to describe extra size computation is to compare memory layout of `OS_dispatch_object` vs `dispatch_object_s`:
+
+{% img center /images/story_about_libdispatch/dispatch_object_layout.png %}
+
+Since `OS_dispatch_object` doesn't have anything except `isa` in it the instance size will be equal to the size of that pointer. However, `dispatch_object_s` has a lot more data. Hence libdispatch needs somehow add *extra* bytes to instance. Fortunately, Obj-C runtime allow us to allocate extra bytes for Class's instance as a single chunk of memory via `class_createInstance(Class cls, size_t extraBytes)`.
+
+What it gives us? Due to how objects represented in the memory we can treat `OS_dispatch_object` as `dispatch_queue_s *`. In the end pointer's type is just a hint. It helps both developer and compiler to treat particular memory region as `Int *` or maybe as `NSObject *`. The only requirement here is to respect bounds of the destination memory region. Therefore `OS_dispatch_queue` allocated with appropriate size easily passed into `dispatch_async` as `dispatch_queue_s *`.
+
+### Alias
+The next question is how Obj-C runtime fetch correct class metadata from &dispatch_*_vtable pointer. Briefly it is done via linker aliases when `dispatch_queue_vtable_s` gets co-located with `OS_dispatch_queue` class structure.
+
+Lets open `libdispatch.xcconfig` on `OBJC_LDFLAGS` key:
+
+{% codeblock lang:objc %}
+OBJC_LDFLAGS = -Wl,-alias_list,$(SRCROOT)/xcodeconfig/libdispatch_objc.aliases /* more flags here */
+{% endcodeblock %}
+
+The content of `libdispatch_objc.aliases` describes aliases between Obj-C class structures and vtables:
+
+{% codeblock lang:objc %}
+_OBJC_CLASS_$_OS_dispatch_semaphore __dispatch_semaphore_vtable
+_OBJC_CLASS_$_OS_dispatch_group __dispatch_group_vtable
+_OBJC_CLASS_$_OS_dispatch_queue __dispatch_queue_vtable
+
+// and so on
+{% endcodeblock %}
+
+For more understanding take a look at how Obj-C class and vtable gets co-located:
+
+{% img center /images/story_about_libdispatch/objc_class_layout.png %}
+
+
+Linker co-locate `dispatch_object_vtable_s` and `OS_dispatch_object` at the same address within Mach-O executable. Therefore pointer to vtable gets treated by Obj-C Runtime as a *Class*.
+Unfortunately I was unable to reproduce the same behaviour in the sample app. Search on the web lists mostly Apple's.
+
+### Summary
+As you may see things under the hood look more complicated than public interface declares.
+Apple engineers done really great job in order to make 3rd party developers life even easier. For sure knowledge of how `libdispatch` internal works won't help us in everyday development. However complex libraries done by real professionals always interesting to explore isn't it?
+
+This is it for today, thanks for reading :)
