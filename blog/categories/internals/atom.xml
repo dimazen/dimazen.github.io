@@ -4,7 +4,7 @@
   <title><![CDATA[Category: internals | iOS on Zen]]></title>
   <link href="http://dimazen.github.io/blog/categories/internals/atom.xml" rel="self"/>
   <link href="http://dimazen.github.io/"/>
-  <updated>2014-11-30T22:17:43+02:00</updated>
+  <updated>2014-11-30T22:18:08+02:00</updated>
   <id>http://dimazen.github.io/</id>
   <author>
     <name><![CDATA[Dima Zen]]></name>
@@ -465,7 +465,7 @@ Now it is time to expand already mentioned <code>dispatch_object_vtable_s</code>
 <p><img class="center" src="/images/story_about_libdispatch/objc_class_layout.png"></p>
 
 <p>Linker co-locate <code>dispatch_object_vtable_s</code> and <code>OS_dispatch_object</code> at the same address within Mach-O executable. Therefore pointer to vtable gets treated by Obj-C Runtime as a <em>Class</em>.
-Unfortunately I was unable to reproduce the same behaviour in my sample app. Search on the web lists mostly Apple&rsquo;s.</p>
+Unfortunately I was unable to reproduce the same behaviour in my sample app. Search on the web lists mostly Apple&rsquo;s OpenSource website.</p>
 
 <h3>Summary</h3>
 
