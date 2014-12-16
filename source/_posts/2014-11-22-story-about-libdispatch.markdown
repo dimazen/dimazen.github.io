@@ -8,15 +8,15 @@ tags: [libdispatch, alloc, fun]
 ---
 
 ### Intro
-Once upon a time I got interested in reason of why dispatch_object and ARC are compatible. It was about 2 years ago and since that moment i totally forgot about anything related to dispatch_queue and ARC.  However, about a week ago Autocomplete added `[queue isKindOfClass:]` for `dispatch_queue_t` by accident. Moreover - no errors or warning was produced!
+Once upon a time I got interested in reason of why dispatch_object and ARC are compatible. It was about 2 years ago and since that moment I totally forgot about anything related to dispatch_queue and ARC.  However, about a week ago Autocomplete added `[queue isKindOfClass:]` for `dispatch_queue_t` by accident. Moreover - no errors or warning was produced!
 
-Thats confused me for a moment but when i went to the declaration everything start to fall into place. So this post is all about my weekend's evening :)
+Thats confused me for a moment but when I went to the declaration everything start to fall into place. So this post is all about my weekend's evening :)
 
 
 ### A little bit of history
 Going back to 2011 Apple introduces [ARC](http://en.wikipedia.org/wiki/Automatic_Reference_Counting) - users don't have to use `retain`, `release` or `autorelease` anymore, weak references available, developers happy.
 
-Year later with announce of iOS 6 Apple moving `dispatch_object` unders ARC as well. It means no more `dispatch_release` and `dispatch_retain`! Memory management code is not identical for ARC and non-ARC environment but the everything else is the same!
+Year later with announce of iOS 6 Apple moving `dispatch_object` unders ARC as well. It means no more `dispatch_release` and `dispatch_retain`! Memory management code is not identical for ARC and non-ARC environment but everything else is the same!
 
 So how they did it?
 
@@ -27,9 +27,9 @@ First of all lets take a look at `dispatch_queue_t` declaration:
 DISPATCH_DECL(dispatch_queue);
 {% endcodeblock  %}
 
-Looking to `DISPATCH_DECL` declaration we can found huge number of #if, which helps to emit different code for every environment: C, Objective-C and C++.
+Looking at `DISPATCH_DECL` declaration we can found huge number of #if defines, which help to emit different code for every environment: C, Objective-C and C++.
 
-Going forward i would like to highlight part of libdispatch's inheritance structure: root `os_object`, which provides basic memory management functionality. Then `dispatch_object` - root for `libdispatch` and number of _inherited_ objects like `dispatch_queue`, `dispatch_group` and so on. We need to understand, that under C this _inheritance_ is a fake because of C-lang nature, but the overall structure should be the same for all 3 langs.
+Going forward I would like to highlight part of libdispatch's inheritance structure: root `os_object`, which provides basic memory management functionality. Then `dispatch_object` - root for `libdispatch` and number of _inherited_ objects like `dispatch_queue`, `dispatch_group` and so on. We need to understand, that under C this _inheritance_ is a fake because of C-lang nature, but the overall structure should be the same for all 3 langs.
 
 
 ### `NSObject<OS_dispatch_object> * aka dispatch_object_t`
@@ -66,11 +66,11 @@ typedef NSObject<OS_dispatch_object> *dispatch_object_t;
 
 
 ### `@interface OS_object`
-So behind `dispatch_name_t` lies `NSObject<OS_dispatch_name>`. But debugger says about `OS_dispatch_name`, as a class not a protocol. Looks like someone is hidding the real declaration from us! Fortunately, [libdispatch is Open Source](http://www.opensource.apple.com/source/libdispatch/libdispatch-442.1.4/) and we can find out, who are those `OS_dispatch_object`s guys are. We're looking for some macros or declaration regarding `dispatch_object` or similar.
+So behind `dispatch_name_t` lies `NSObject<OS_dispatch_name>`. But debugger says about `OS_dispatch_name`, as a class not a protocol. Looks like someone is hidding the real declaration from us! Fortunately, [libdispatch is Open Source](http://www.opensource.apple.com/source/libdispatch/libdispatch-442.1.4/) and we can find out, who those `OS_dispatch_object`s guys are. We're looking for some macros or declaration regarding `dispatch_object` or similar.
 > You can [download libdispatch](http://www.opensource.apple.com/tarballs/libdispatch/libdispatch-442.1.4.tar.gz) and inspect source on your own. It contains a lot of stuff to look at! For example list of supported platforms has: macosx, iphoneos, iphoneossimulator, **iphoneosnano**, **iphoneosnanosimulator**.
 Haven't seen them before :)
 
-After some inspection i found, that there are some macros, which defines OS_dispatch_* classes. Lets open `dispatch_internal.h`. There we can find `DISPATCH_CLASS_DECL(queue);` among other stuff. Jump to definition opens `object_internal.h`
+After some inspection I found, that there are some macros, which define OS_dispatch_* classes. Lets open `dispatch_internal.h`. There we can find `DISPATCH_CLASS_DECL(queue);` among other stuff. Jump to definition opens `object_internal.h`
 
 {% codeblock lang:objc %}
 #define DISPATCH_CLASS_DECL(name) DISPATCH_SUBCLASS_DECL(name, dispatch_object)
@@ -98,7 +98,7 @@ typedef OS_object *_os_object_t;
 
 Under the hood all the `OS_object` does is perform memory management handling by passing `retain`, `release` to os-object-specific retain count implementation and disposing handling. Also there is some weak-references handling, but to be honest i haven't dig it a lot, since it is out of topic.
 
-As you remember Obj-C support for `libdispatch` implemented atop of cross-platrorm C core. Therefore in order to utilize single memory management code they simply pass all the retain-release calls to os-specific functions like `_os_object_retain` and `_os_object_release` correspondingly.
+As you remember Obj-C support for `libdispatch` implemented atop of cross-platform C core. Therefore in order to utilize single memory management code they simply pass all the retain-release calls to os-specific functions like `_os_object_retain` and `_os_object_release` respectively.
 
 > Curious about implementation details? Check out [OS_object](http://opensource.apple.com/source/libdispatch/libdispatch-442.1.4/src/object.m) and [memory management details](http://opensource.apple.com/source/libdispatch/libdispatch-442.1.4/src/object.c)
 
@@ -118,7 +118,7 @@ struct dispatch_object_s {
 };
 {% endcodeblock %}
 
-Things gets interesting here! Besides class declaration there are 2 extra structures, which is used during allocation! But before we look at how these structures are actually used, I would like to reveal implementation of OS_dispatch_object first:
+Things get interesting here! Besides class declaration there are 2 extra structures, which is used during allocation! But before we look at how these structures are actually used, I would like to reveal implementation of OS_dispatch_object first:
 
 {% codeblock lang:objc object.m %}
 @implementation OS_dispatch_object
@@ -208,7 +208,7 @@ dispatch_data_t _dispatch_data_alloc(size_t n, size_t extra)
 }
 {% endcodeblock %}
 
-This code should be much more verbous. Useful for us here is the explanation of the meaning of `&_dispatch_queue_vtable`.
+This code should be much more verbose. Useful for us here is the explanation of the meaning of `&_dispatch_queue_vtable`.
 Now it is time to expand already mentioned `dispatch_object_vtable_s` and `dispatch_object_s`:
 
 {% codeblock lang:objc object_internal.h %}
@@ -238,7 +238,7 @@ struct dispatch_object_s {
 };
 {% endcodeblock %}
 
-As you can see from Apple's comment the vtable holds dispatch-specific fields as well as reserved space for Obj-C compiler-generated structure, which one is prefixed by `OBJC_CLASS_$_`. `dispatch_object_s` in turn mimics `NSObject` where *isa* pointer comes as a first field.
+As you can see from Apple's comment the vtable holds dispatch-specific fields as well as reserves space for Obj-C compiler-generated structure, which one is prefixed by `OBJC_CLASS_$_`. `dispatch_object_s` in turn mimics `NSObject` where *isa* pointer comes as a first field.
 
 >[When a new object is created, memory for it is allocated, and its instance variables are initialized. First among the object’s variables is a pointer to its class structure. This pointer, called isa, gives the object access to its class and, through the class, to all the classes it inherits from.](https://developer.apple.com/library/ios/documentation/Cocoa/Conceptual/ObjCRuntimeGuide/Articles/ocrtHowMessagingWorks.html)
 
@@ -283,10 +283,10 @@ For more understanding take a look at how Obj-C class and vtable gets co-located
 
 
 Linker co-locate `dispatch_object_vtable_s` and `OS_dispatch_object` at the same address within Mach-O executable. Therefore pointer to vtable gets treated by Obj-C Runtime as a *Class*.
-Unfortunately I was unable to reproduce the same behaviour in the sample app. Search on the web lists mostly Apple's.
+Unfortunately I was unable to reproduce the same behaviour in my sample app. Search on the web lists mostly Apple's OpenSource website. Hope someone from readers will get more lucky there.
 
 ### Summary
 As you may see things under the hood look more complicated than public interface declares.
-Apple engineers done really great job in order to make 3rd party developers life even easier. For sure knowledge of how `libdispatch` internal works won't help us in everyday development. However complex libraries done by real professionals always interesting to explore isn't it?
+Apple engineers did really great job in order to make 3rd party developers life even easier. For sure knowledge of how `libdispatch` internal works won't help us in everyday development. However complex libraries done by real professionals always interesting to explore isn't it?
 
 This is it for today, thanks for reading :)
