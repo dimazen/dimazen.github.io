@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom">
+
+  <title><![CDATA[Category: coredata | iOS on Zen]]></title>
+  <link href="http://dimazen.github.io/blog/categories/coredata/atom.xml" rel="self"/>
+  <link href="http://dimazen.github.io/"/>
+  <updated>2014-12-17T00:22:38+02:00</updated>
+  <id>http://dimazen.github.io/</id>
+  <author>
+    <name><![CDATA[Dima Zen]]></name>
+    
+  </author>
+  <generator uri="http://octopress.org/">Octopress</generator>
+
+  
+  <entry>
+    <title type="html"><![CDATA[Note about filenames and CoreData]]></title>
+    <link href="http://dimazen.github.io/blog/2014/12/note-about-filenames-and-coredata/"/>
+    <updated>2014-12-17T00:22:00+02:00</updated>
+    <id>http://dimazen.github.io/blog/2014/12/note-about-filenames-and-coredata</id>
+    <content type="html"><![CDATA[<h3>BLOB and the database</h3>
+
+<p>Today&rsquo;s <em>note</em> I&rsquo;d like to dedicate the topic of storing files with CoreData.
+Most of the databases available for iOS allow us to specify fields of <a href="http://en.wikipedia.org/wiki/Binary_large_object">BLOBs</a> type.
+As all of You know it is not recommended to store within database itself due to query performance. For real numbers check out <a href="https://www.sqlite.org/intern-v-extern-blob.html">Internal Versus External BLOBs in SQLite</a> article.
+When it comes to CoreData - BLOBs available as well. CoreData has extra options for attribute description and of them is <em>Store in External Record File</em>.</p>
+
+<blockquote><p>For full set of supported persisten store features check <a href="https://developer.apple.com/library/ios/documentation/Cocoa/Conceptual/CoreData/Articles/cdPersistentStores.html">CoreData Programming Guide</a>.</p></blockquote>
+
+<p>By checking this feature we say &ldquo;Ok, CoreData, I&rsquo;d like to keep those BLOBs in a separate file&rdquo;. Starting from this point all required bookkeeping will be done automatically for You and no changes to code should be applied! Files stored either internally or externally due to Persistent Store logic without any effort.
+Unfortunately, sometime we do need to have some access to those files due number of reasons. And obviously framework doesn&rsquo;t allow us to do so via public API. Ok, what next? We need to implement the file management on our own.</p>
+
+<h3>The filename</h3>
+
+<p>It means to implement save, delete and so on behind the scene. There are few ways to do so:</p>
+
+<ul>
+<li>Mimic <em>Store in External Record File</em> option and perform saves and deletes at appropriate moments within <a href="https://developer.apple.com/library/mac/documentation/Cocoa/Reference/CoreDataFramework/Classes/NSManagedObject_Class/">NSManagedObject</a>. Active model.</li>
+<li>Make our model passive and store only related attributes. Files management performed outside of the object.</li>
+</ul>
+
+
+<p>For both cases we need to have at least filename. And here we come to <strong>the main point of this article</strong>: filename should be unique, readonly, not related to the primary key or any attribute that handled externally. With no exceptions. Some explanation of every item:</p>
+
+<ul>
+<li><strong>Unique</strong> - to prevent possible conflicts on the disk level. It simplifies management of the files.</li>
+<li><strong>Readonly</strong> - Imagine next scheme of database <code>Post</code> <-> <code>Attachment</code>. At the moment of post editing user can add and delete attachments with no limits. <code>readwrite</code> allow to reuse the same Attachment object and some of the developers will accept this approach, while <code>readonly</code> forces to delete previous object and create a new one from scratch. Second approach less error-prone, since every file linked with a separate object, no way to corrupt data.</li>
+<li><strong>Not related to the primary key</strong> - in the beginning I was planning to reuse <code>objectID</code> as it is already unique. However, <code>NSManagedObject.objectID</code>s before save and after are not equal (see <a href="https://developer.apple.com/library/ios/documentation/Cocoa/Reference/CoreDataFramework/Classes/NSManagedObjectID_Class/index.html#//apple_ref/occ/instp/NSManagedObjectID/temporaryID">temporaryID</a>) and we need to handle that change. Extra complexity, agree? So I decided to use my custom PK - it won&rsquo;t be changed at all. The issue I faced with this approach is quite rare but worth to mention it here.
+In a single moment of time I had next set of objects:</li>
+</ul>
+
+
+<p><img class="center" src="/images/note_about_filenames/contexts.png"></p>
+
+<p>As You can see the same attachment presented in two <code>NSManagedObjectContext</code>s.
+How that happened:</p>
+
+<ul>
+<li><code>Attachment</code> was fetched on both contexts</li>
+<li>Main context deletes <code>Attachment</code>, <code>save:</code> performed. Changes propagated to background context via notification but no save executed</li>
+<li>Later the same object inserted into main thread by import from network</li>
+<li>At some point <code>save:</code> received by background context</li>
+<li><code>-[NSManagedObject prepareForDeletion]</code> invoked on already deleted <code>Attachment</code> from background context</li>
+<li>Since both deleted and inserted <code>Attachment</code>s have the same filename - file of inserted <code>Attachment</code> removed by deleted.</li>
+</ul>
+
+
+<p>Weird, hah?</p>
+
+<h2>Some code</h2>
+
+<p>All You need is to declare managed object class as:
+<figure class='code'><div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
+<span class='line-number'>2</span>
+<span class='line-number'>3</span>
+<span class='line-number'>4</span>
+<span class='line-number'>5</span>
+<span class='line-number'>6</span>
+<span class='line-number'>7</span>
+<span class='line-number'>8</span>
+</pre></td><td class='code'><pre><code class='objc'><span class='line'><span class="k">@interface</span> <span class="nc">Attachment</span> : <span class="bp">NSManagedObject</span><span class="o">&lt;/</span><span class="n">p</span><span class="o">&gt;</span>
+</span><span class='line'>
+</span><span class='line'><span class="o">&lt;</span><span class="n">p</span><span class="o">&gt;</span><span class="c1">// readonly for public use</span>
+</span><span class='line'><span class="k">@property</span> <span class="p">(</span><span class="k">nonatomic</span><span class="p">,</span> <span class="k">strong</span><span class="p">,</span> <span class="k">readonly</span><span class="p">)</span> <span class="bp">NSString</span> <span class="o">*</span><span class="n">filename</span><span class="p">;</span><span class="o">&lt;/</span><span class="n">p</span><span class="o">&gt;</span>
+</span><span class='line'>
+</span><span class='line'><span class="o">&lt;</span><span class="n">p</span><span class="o">&gt;</span><span class="c1">// other attributes&lt;/p&gt;</span>
+</span><span class='line'>
+</span><span class='line'><span class="o">&lt;</span><span class="n">p</span><span class="o">&gt;</span><span class="k">@end</span>
+</span></code></pre></td></tr></table></div></figure></p>
+
+<p>While .m looks like that:
+<figure class='code'><div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
+<span class='line-number'>2</span>
+<span class='line-number'>3</span>
+<span class='line-number'>4</span>
+<span class='line-number'>5</span>
+<span class='line-number'>6</span>
+<span class='line-number'>7</span>
+<span class='line-number'>8</span>
+<span class='line-number'>9</span>
+<span class='line-number'>10</span>
+<span class='line-number'>11</span>
+<span class='line-number'>12</span>
+<span class='line-number'>13</span>
+<span class='line-number'>14</span>
+<span class='line-number'>15</span>
+<span class='line-number'>16</span>
+<span class='line-number'>17</span>
+<span class='line-number'>18</span>
+<span class='line-number'>19</span>
+<span class='line-number'>20</span>
+<span class='line-number'>21</span>
+<span class='line-number'>22</span>
+</pre></td><td class='code'><pre><code class='objc'><span class='line'><span class="k">@interface</span> <span class="nc">Attachment</span> <span class="p">()</span><span class="o">&lt;/</span><span class="n">p</span><span class="o">&gt;</span>
+</span><span class='line'>
+</span><span class='line'><span class="o">&lt;</span><span class="n">p</span><span class="o">&gt;</span><span class="c1">// redeclare as readwrite for internal use</span>
+</span><span class='line'><span class="k">@property</span> <span class="p">(</span><span class="k">nonatomic</span><span class="p">,</span> <span class="k">strong</span><span class="p">)</span> <span class="bp">NSString</span> <span class="o">*</span><span class="n">filename</span><span class="p">;</span><span class="o">&lt;/</span><span class="n">p</span><span class="o">&gt;</span>
+</span><span class='line'>
+</span><span class='line'><span class="o">&lt;</span><span class="n">p</span><span class="o">&gt;</span><span class="k">@end</span><span class="o">&lt;/</span><span class="n">p</span><span class="o">&gt;</span>
+</span><span class='line'>
+</span><span class='line'><span class="o">&lt;</span><span class="n">p</span><span class="o">&gt;</span><span class="k">@implementation</span> <span class="nc">Attachment</span><span class="o">&lt;/</span><span class="n">p</span><span class="o">&gt;</span>
+</span><span class='line'>
+</span><span class='line'><span class="o">&lt;</span><span class="n">p</span><span class="o">&gt;</span><span class="k">@dynamic</span> <span class="n">filename</span><span class="p">;</span><span class="o">&lt;/</span><span class="n">p</span><span class="o">&gt;</span>
+</span><span class='line'>
+</span><span class='line'><span class="o">&lt;</span><span class="n">ul</span><span class="o">&gt;</span>
+</span><span class='line'><span class="o">&lt;</span><span class="n">li</span><span class="o">&gt;&lt;</span><span class="n">p</span><span class="o">&gt;</span><span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="n">awakeFromInsert</span> <span class="p">{</span>
+</span><span class='line'><span class="p">[</span><span class="nb">super</span> <span class="n">awakeFromInsert</span><span class="p">];</span><span class="o">&lt;/</span><span class="n">p</span><span class="o">&gt;</span>
+</span><span class='line'>
+</span><span class='line'><span class="o">&lt;</span><span class="n">p</span><span class="o">&gt;</span><span class="c1">// here we can assign some default values</span>
+</span><span class='line'><span class="nb">self</span><span class="p">.</span><span class="n">filename</span> <span class="o">=</span> <span class="p">[[</span><span class="bp">NSUUID</span> <span class="n">UUID</span><span class="p">]</span> <span class="n">UUIDString</span><span class="p">];</span>
+</span><span class='line'><span class="p">}</span><span class="o">&lt;/</span><span class="n">p</span><span class="o">&gt;&lt;/</span><span class="n">li</span><span class="o">&gt;</span>
+</span><span class='line'><span class="o">&lt;/</span><span class="n">ul</span><span class="o">&gt;</span>
+</span><span class='line'>
+</span><span class='line'>
+</span><span class='line'><span class="o">&lt;</span><span class="n">p</span><span class="o">&gt;</span><span class="k">@end</span>
+</span></code></pre></td></tr></table></div></figure></p>
+
+<p>Some short description of code above: public interface allow client code to read filename but not modify it. The only place of modification is insert, which is handled in <code>-awakeFromInsert</code>.</p>
+
+<h3>Summary</h3>
+
+<p>Declaring Your objects as immutable makes Your code even more simple and elegant, since there is no place for possible conflicts, rewrites and data corruption anymore. Less cases to handle - less code. Less code - less errors, easier to maintain and update.</p>
+
+<p>This is it for today, thanks for reading :)</p>
+]]></content>
+  </entry>
+  
+</feed>
