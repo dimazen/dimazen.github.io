@@ -4,7 +4,7 @@
   <title><![CDATA[iOS on Zen]]></title>
   <link href="http://dimazen.github.io/atom.xml" rel="self"/>
   <link href="http://dimazen.github.io/"/>
-  <updated>2015-08-11T14:23:49+03:00</updated>
+  <updated>2015-08-11T14:29:23+03:00</updated>
   <id>http://dimazen.github.io/</id>
   <author>
     <name><![CDATA[Dima Zen]]></name>
@@ -585,6 +585,8 @@
 
 
 <p>Check out <strong><a href="https://github.com/dimazen/UserSessionSample">sample source code</a></strong> on the github!</p>
+
+<p>Special thanks to <a href="https://github.com/AlexDenisov">Alex Denisov</a>!</p>
 ]]></content>
   </entry>
   
