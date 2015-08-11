@@ -297,7 +297,7 @@
 </span></code></pre></td></tr></table></div></figure>
 
 
-<p><em>Хочу обратить внимание</em> on session restoration: in order to perform correct init you&rsquo;re free to check anything. In my real-world case I checked whether keychain has a valid token for passed identifier.</p>
+<p>Now lets talk about session restoration: in order to perform correct init you&rsquo;re free to check anything. In my real-world case I checked whether keychain has a valid token for passed identifier.</p>
 
 <p>What else we need to add to the session? Probably sort of a flag to definitely describe session&rsquo;s current state. It can be effectively used for further development like auth token refresh, logout and so on:</p>
 
