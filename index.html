@@ -9,8 +9,7 @@
   <meta name="author" content="Dima Zen">
 
   
-  <meta name="description" content="BLOB and the database Today&rsquo;s note I&rsquo;d like to dedicate the topic of storing files with CoreData.
-Most of the databases available for iOS &hellip;">
+  <meta name="description" content="Intro Hello everyone. Topic that I’d like to discuss today is quite simple. What is it about and why do I need to talk about it? Usually when user &hellip;">
   
 
   <!-- http://t.co/dKP3o1e -->
@@ -97,6 +96,602 @@ Most of the databases available for iOS &hellip;">
     <div id="content">
       <div class="blog-index">
   
+  
+  
+    <article>
+      
+  <header>
+    
+      <h1 class="entry-title"><a href="/blog/2015/08/using-user-session-in-ios/">Using user session in iOS</a></h1>
+    
+    
+      <p class="meta">
+        
+
+
+
+
+<time class='entry-date' datetime='2015-08-11T12:51:39+03:00'><span class='date'><span class='date-month'>Aug</span> <span class='date-day'>11</span><span class='date-suffix'>th</span>, <span class='date-year'>2015</span></span> <span class='time'>12:51 pm</span></time>
+        
+        
+      </p>
+    
+  </header>
+
+
+  <div class="entry-content"><h3>Intro</h3>
+
+<p>Hello everyone. Topic that I’d like to discuss today is quite simple. What is it about and why do I need to talk about it? Usually when user gets registered / logged in there is no strict way to describe this state. Obviously when the app authorized the user we can retrieve bunch of information about it like: <code>APIClient.sharedClient().token != nil</code> or <code>UserStore.sharedStore().currentUser != nil</code>, or performing a DB query where <code>User.isCurrent == true</code> or all this at the same time. Literally there are lot of runtime attributes indicating about logged in user but nothing that combines it into a single object. Basically User Session is that missing abstraction that gives us a way to definitely describe current user state: logged in or not. I belive most of readers faced with logout case, whe you have stop all running services, probably remove user’s disk data, etc. I saw many places to handle logout cleanup but none of them feels comfortable: App Delegates, UIViewController that handles logout and so on. User Session is something that:
+- an object that definitely describes current login state
+- gives us a correct place to both start and stop services
+- we’ll talk today</p>
+
+<h3>Implementation</h3>
+
+<p>User Session abstraction neither new topic or a rocket science. It is used in most of the backend services, however it didn’t receive the attention it deserves in iOS-community (IMO). For core implementation we need 3 classes:</p>
+
+<ul>
+<li>User session itself</li>
+<li>User session controller to open, close and restore sessions as well as keep strong reference to current session</li>
+<li>User session prototype to encapsulate any login data (user, token, etc) before new session is opened</li>
+</ul>
+
+
+<h4>User Session Prototype</h4>
+
+<p>Lets start from user session and its prototype. Assume that both sign in / up request returns the following response:</p>
+
+<figure class='code'><div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
+<span class='line-number'>2</span>
+<span class='line-number'>3</span>
+<span class='line-number'>4</span>
+<span class='line-number'>5</span>
+<span class='line-number'>6</span>
+<span class='line-number'>7</span>
+<span class='line-number'>8</span>
+<span class='line-number'>9</span>
+</pre></td><td class='code'><pre><code class='json'><span class='line'><span class="p">{</span>
+</span><span class='line'>    <span class="nt">&quot;result&quot;</span><span class="p">:</span> <span class="p">{</span>
+</span><span class='line'>        <span class="nt">&quot;user&quot;</span><span class="p">:</span> <span class="p">{</span>
+</span><span class='line'>            <span class="nt">&quot;id&quot;</span><span class="p">:</span> <span class="s2">&quot;ee977806d72865&quot;</span><span class="p">,</span>
+</span><span class='line'>            <span class="nt">&quot;email&quot;</span><span class="p">:</span> <span class="s2">&quot;foo@bar.com&quot;</span><span class="p">,</span>
+</span><span class='line'>            <span class="nt">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;Foo Bar&quot;</span>
+</span><span class='line'>        <span class="p">}</span>
+</span><span class='line'>    <span class="p">}</span>
+</span><span class='line'><span class="p">}</span>
+</span></code></pre></td></tr></table></div></figure>
+
+
+<p>In order to be passed around this JSON it needs to be encapsulated into an object, not a plain <code>Dictionary</code>:</p>
+
+<figure class='code'><figcaption><span>UserSessionPrototype.swift </span></figcaption>
+<div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
+<span class='line-number'>2</span>
+<span class='line-number'>3</span>
+<span class='line-number'>4</span>
+<span class='line-number'>5</span>
+<span class='line-number'>6</span>
+<span class='line-number'>7</span>
+<span class='line-number'>8</span>
+<span class='line-number'>9</span>
+<span class='line-number'>10</span>
+<span class='line-number'>11</span>
+<span class='line-number'>12</span>
+<span class='line-number'>13</span>
+<span class='line-number'>14</span>
+</pre></td><td class='code'><pre><code class='swift'><span class='line'><span class="k">struct</span> <span class="n">UserSessionPrototype</span> <span class="p">{</span>
+</span><span class='line'>
+</span><span class='line'>    <span class="k">let</span> <span class="nl">identifier</span><span class="p">:</span> <span class="n">String</span>
+</span><span class='line'>    <span class="k">let</span> <span class="nl">userInfo</span><span class="p">:</span> <span class="p">[</span><span class="nl">String</span><span class="p">:</span> <span class="n">AnyObject</span><span class="p">]</span>
+</span><span class='line'>
+</span><span class='line'>    <span class="k">init</span><span class="p">(</span><span class="nl">response</span><span class="p">:</span> <span class="p">[</span><span class="nl">String</span><span class="p">:</span> <span class="n">AnyObject</span><span class="p">])</span> <span class="p">{</span>
+</span><span class='line'>        <span class="c1">// Dirty parsing to simplify our example</span>
+</span><span class='line'>        <span class="k">let</span> <span class="n">result</span> <span class="o">=</span> <span class="n">response</span><span class="p">[</span><span class="s">&quot;result&quot;</span><span class="p">]</span> <span class="kt">as</span><span class="o">!</span> <span class="p">[</span><span class="nl">String</span><span class="p">:</span> <span class="n">AnyObject</span><span class="p">]</span>
+</span><span class='line'>        <span class="k">let</span> <span class="n">user</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s">&quot;user&quot;</span><span class="p">]</span> <span class="kt">as</span><span class="o">!</span> <span class="p">[</span><span class="nl">String</span><span class="p">:</span> <span class="n">AnyObject</span><span class="p">]</span>
+</span><span class='line'>
+</span><span class='line'>        <span class="n">identifier</span> <span class="o">=</span> <span class="n">user</span><span class="p">[</span><span class="s">&quot;id&quot;</span><span class="p">]</span> <span class="kt">as</span><span class="o">!</span> <span class="n">String</span>
+</span><span class='line'>        <span class="n">userInfo</span> <span class="o">=</span> <span class="n">user</span>
+</span><span class='line'>    <span class="p">}</span>
+</span><span class='line'><span class="p">}</span>
+</span></code></pre></td></tr></table></div></figure>
+
+
+<p><code>UserSessionPrototype</code> contains just 2 properties:</p>
+
+<ul>
+<li><code>identifier</code> of the user, which will be used to build <code>UserSession.identifier</code>. This is quite useful for preserving of session&rsquo;s data between logout / login actions</li>
+<li><code>userInfo</code>: simple Dictionary to keep all user data for session bootstrap</li>
+</ul>
+
+
+<blockquote><p>Prototype not necessarily should be so simple. It may combine <em>any</em> login data that is required for correct session bootstrap such as tokens, session trial limit and so on.</p></blockquote>
+
+<h4>User Session</h4>
+
+<p>What about <code>UserSession</code>? Obviously it should support <code>init</code> with prototype, restoration. What else? It needs to be able to bootstrap initial state and place to handle start &amp; stop of some services (timeline background update, etc).</p>
+
+<figure class='code'><figcaption><span>UserSession.swift </span></figcaption>
+<div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
+<span class='line-number'>2</span>
+<span class='line-number'>3</span>
+<span class='line-number'>4</span>
+<span class='line-number'>5</span>
+<span class='line-number'>6</span>
+<span class='line-number'>7</span>
+<span class='line-number'>8</span>
+<span class='line-number'>9</span>
+<span class='line-number'>10</span>
+<span class='line-number'>11</span>
+<span class='line-number'>12</span>
+<span class='line-number'>13</span>
+<span class='line-number'>14</span>
+<span class='line-number'>15</span>
+<span class='line-number'>16</span>
+<span class='line-number'>17</span>
+<span class='line-number'>18</span>
+<span class='line-number'>19</span>
+<span class='line-number'>20</span>
+<span class='line-number'>21</span>
+<span class='line-number'>22</span>
+<span class='line-number'>23</span>
+<span class='line-number'>24</span>
+<span class='line-number'>25</span>
+<span class='line-number'>26</span>
+<span class='line-number'>27</span>
+<span class='line-number'>28</span>
+<span class='line-number'>29</span>
+<span class='line-number'>30</span>
+<span class='line-number'>31</span>
+<span class='line-number'>32</span>
+<span class='line-number'>33</span>
+<span class='line-number'>34</span>
+<span class='line-number'>35</span>
+<span class='line-number'>36</span>
+<span class='line-number'>37</span>
+<span class='line-number'>38</span>
+<span class='line-number'>39</span>
+<span class='line-number'>40</span>
+<span class='line-number'>41</span>
+<span class='line-number'>42</span>
+</pre></td><td class='code'><pre><code class='swift'><span class='line'><span class="k">class</span> <span class="n">UserSession</span> <span class="p">{</span>
+</span><span class='line'>
+</span><span class='line'>    <span class="k">let</span> <span class="nl">identifier</span><span class="p">:</span> <span class="n">String</span> <span class="c1">// to uniquely identify session</span>
+</span><span class='line'>    <span class="n">private</span> <span class="k">let</span> <span class="nl">sessionPrototype</span><span class="p">:</span> <span class="n">UserSessionPrototype</span><span class="o">?</span>
+</span><span class='line'>
+</span><span class='line'>    <span class="c1">// MARK: - Init</span>
+</span><span class='line'>
+</span><span class='line'>    <span class="k">init</span><span class="p">(</span><span class="nl">prototype</span><span class="p">:</span> <span class="n">UserSessionPrototype</span><span class="p">)</span> <span class="p">{</span>
+</span><span class='line'>        <span class="n">identifier</span> <span class="o">=</span> <span class="n">prototype</span><span class="p">.</span><span class="n">identifier</span> <span class="c1">// any hashing function such as sha1 can be added here</span>
+</span><span class='line'>        <span class="n">sessionPrototype</span> <span class="o">=</span> <span class="n">prototype</span>
+</span><span class='line'>    <span class="p">}</span>
+</span><span class='line'>
+</span><span class='line'>    <span class="k">init</span><span class="o">?</span><span class="p">(</span><span class="n">restorationIdentifier</span> <span class="nl">identifier</span><span class="p">:</span> <span class="n">String</span><span class="p">)</span> <span class="p">{</span>
+</span><span class='line'>        <span class="nb">self</span><span class="p">.</span><span class="n">identifier</span> <span class="o">=</span> <span class="n">identifier</span>
+</span><span class='line'>        <span class="n">sessionPrototype</span> <span class="o">=</span> <span class="nb">nil</span>
+</span><span class='line'>
+</span><span class='line'>        <span class="k">let</span> <span class="n">canRestore</span> <span class="o">=</span> <span class="nb">true</span> <span class="c1">// check whether session for passed identifier can be successfuly restored or not</span>
+</span><span class='line'>        <span class="k">if</span> <span class="o">!</span><span class="n">canRestore</span> <span class="p">{</span>
+</span><span class='line'>            <span class="k">return</span> <span class="nb">nil</span>
+</span><span class='line'>        <span class="p">}</span>
+</span><span class='line'>    <span class="p">}</span>
+</span><span class='line'>
+</span><span class='line'>    <span class="c1">// MARK: - Open / Close</span>
+</span><span class='line'>
+</span><span class='line'>    <span class="k">func</span> <span class="n">open</span><span class="p">()</span> <span class="p">{</span>
+</span><span class='line'>        <span class="k">if</span> <span class="k">let</span> <span class="n">prototype</span> <span class="o">=</span> <span class="n">sessionPrototype</span> <span class="p">{</span>
+</span><span class='line'>            <span class="n">bootstrapFromPrototype</span><span class="p">(</span><span class="n">prototype</span><span class="p">)</span>
+</span><span class='line'>        <span class="p">}</span>
+</span><span class='line'>
+</span><span class='line'>        <span class="c1">// point to start any related services</span>
+</span><span class='line'>    <span class="p">}</span>
+</span><span class='line'>
+</span><span class='line'>    <span class="k">func</span> <span class="n">close</span><span class="p">()</span> <span class="p">{</span>
+</span><span class='line'>        <span class="c1">// point to stop any related services</span>
+</span><span class='line'>    <span class="p">}</span>
+</span><span class='line'>
+</span><span class='line'>    <span class="c1">// MARK: - Bootstrapping</span>
+</span><span class='line'>
+</span><span class='line'>    <span class="n">private</span> <span class="k">func</span> <span class="n">bootstrapFromPrototype</span><span class="p">(</span><span class="nl">prototype</span><span class="p">:</span> <span class="n">UserSessionPrototype</span><span class="p">)</span> <span class="p">{</span>
+</span><span class='line'>        <span class="c1">// map user data to a new user, setup db, etc</span>
+</span><span class='line'>    <span class="p">}</span>
+</span><span class='line'><span class="p">}</span>
+</span></code></pre></td></tr></table></div></figure>
+
+
+<p><em>Хочу обратить внимание</em> on session restoration: in order to perform correct init you&rsquo;re free to check anything. In my real-world case I checked whether keychain has a valid token for passed identifier.</p>
+
+<p>What else we need to add to the session? Probably sort of a flag to definitely describe session&rsquo;s current state. It can be effectively used for further development like auth token refresh, logout and so on:</p>
+
+<ul>
+<li>Undefined - session hasn&rsquo;t been opened yet</li>
+<li>Opened - default session state</li>
+<li>Closed - session has been closed</li>
+<li>Invalid - user session bootstap failed or auth token has been invalidated</li>
+</ul>
+
+
+<figure class='code'><figcaption><span>UserSession.swift </span></figcaption>
+<div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
+<span class='line-number'>2</span>
+<span class='line-number'>3</span>
+<span class='line-number'>4</span>
+<span class='line-number'>5</span>
+<span class='line-number'>6</span>
+<span class='line-number'>7</span>
+<span class='line-number'>8</span>
+<span class='line-number'>9</span>
+<span class='line-number'>10</span>
+<span class='line-number'>11</span>
+<span class='line-number'>12</span>
+<span class='line-number'>13</span>
+<span class='line-number'>14</span>
+<span class='line-number'>15</span>
+<span class='line-number'>16</span>
+<span class='line-number'>17</span>
+<span class='line-number'>18</span>
+<span class='line-number'>19</span>
+<span class='line-number'>20</span>
+<span class='line-number'>21</span>
+<span class='line-number'>22</span>
+<span class='line-number'>23</span>
+<span class='line-number'>24</span>
+<span class='line-number'>25</span>
+<span class='line-number'>26</span>
+<span class='line-number'>27</span>
+<span class='line-number'>28</span>
+<span class='line-number'>29</span>
+<span class='line-number'>30</span>
+<span class='line-number'>31</span>
+<span class='line-number'>32</span>
+<span class='line-number'>33</span>
+<span class='line-number'>34</span>
+<span class='line-number'>35</span>
+</pre></td><td class='code'><pre><code class='swift'><span class='line'><span class="k">enum</span> <span class="n">State</span> <span class="p">{</span>
+</span><span class='line'>    <span class="k">case</span> <span class="n">Undefined</span><span class="p">,</span> <span class="n">Opened</span><span class="p">,</span> <span class="n">Closed</span><span class="p">,</span> <span class="n">Invalid</span>
+</span><span class='line'><span class="p">}</span>
+</span><span class='line'>
+</span><span class='line'><span class="n">private</span><span class="p">(</span><span class="kr">set</span><span class="p">)</span> <span class="k">var</span> <span class="nl">state</span><span class="p">:</span> <span class="n">State</span> <span class="o">=</span> <span class="p">.</span><span class="n">Undefined</span>
+</span><span class='line'>
+</span><span class='line'><span class="k">func</span> <span class="n">open</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Bool</span> <span class="p">{</span>
+</span><span class='line'>    <span class="n">precondition</span><span class="p">(</span><span class="n">state</span> <span class="o">==</span> <span class="p">.</span><span class="n">Undefined</span><span class="p">)</span>
+</span><span class='line'>
+</span><span class='line'>    <span class="k">if</span> <span class="k">let</span> <span class="n">prototype</span> <span class="o">=</span> <span class="n">sessionPrototype</span> <span class="k">where</span> <span class="o">!</span><span class="n">bootstrapFromPrototype</span><span class="p">(</span><span class="n">prototype</span><span class="p">)</span> <span class="p">{</span>
+</span><span class='line'>        <span class="n">state</span> <span class="o">=</span> <span class="p">.</span><span class="n">Invalid</span>
+</span><span class='line'>        <span class="k">return</span> <span class="nb">false</span>
+</span><span class='line'>    <span class="p">}</span>
+</span><span class='line'>
+</span><span class='line'>    <span class="c1">// point to start any related services</span>
+</span><span class='line'>
+</span><span class='line'>    <span class="n">state</span> <span class="o">=</span> <span class="p">.</span><span class="n">Opened</span>
+</span><span class='line'>
+</span><span class='line'>    <span class="k">return</span> <span class="nb">true</span>
+</span><span class='line'><span class="p">}</span>
+</span><span class='line'>
+</span><span class='line'><span class="k">func</span> <span class="n">close</span><span class="p">()</span> <span class="p">{</span>
+</span><span class='line'>    <span class="n">precondition</span><span class="p">(</span><span class="n">state</span> <span class="o">==</span> <span class="p">.</span><span class="n">Opened</span> <span class="o">||</span> <span class="n">state</span> <span class="o">==</span> <span class="p">.</span><span class="n">Invalid</span><span class="p">)</span>
+</span><span class='line'>    <span class="c1">// point to stop any related services</span>
+</span><span class='line'>
+</span><span class='line'>    <span class="n">state</span> <span class="o">=</span> <span class="p">.</span><span class="n">Closed</span>
+</span><span class='line'><span class="p">}</span>
+</span><span class='line'>
+</span><span class='line'><span class="c1">// MARK: - Bootstrapping</span>
+</span><span class='line'>
+</span><span class='line'><span class="n">private</span> <span class="k">func</span> <span class="n">bootstrapFromPrototype</span><span class="p">(</span><span class="nl">prototype</span><span class="p">:</span> <span class="n">UserSessionPrototype</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Bool</span> <span class="p">{</span>
+</span><span class='line'>    <span class="c1">// map user data to a new user, setup db, etc</span>
+</span><span class='line'>
+</span><span class='line'>    <span class="k">return</span> <span class="nb">true</span> <span class="c1">// bootstrap completed successfuly</span>
+</span><span class='line'><span class="p">}</span>
+</span></code></pre></td></tr></table></div></figure>
+
+
+<h4>User Session Controller</h4>
+
+<p>Now it is time to add controller to keep an eye on active session. As was mentioned above main responsibilities are:</p>
+
+<ul>
+<li>Open a new session as a result of sign up / in</li>
+<li>Close session</li>
+<li>Restore session</li>
+<li>Keep a strong reference to the opened session</li>
+</ul>
+
+
+<figure class='code'><figcaption><span>UserSessionController.swift  </span></figcaption>
+<div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
+<span class='line-number'>2</span>
+<span class='line-number'>3</span>
+<span class='line-number'>4</span>
+<span class='line-number'>5</span>
+<span class='line-number'>6</span>
+<span class='line-number'>7</span>
+<span class='line-number'>8</span>
+<span class='line-number'>9</span>
+<span class='line-number'>10</span>
+<span class='line-number'>11</span>
+</pre></td><td class='code'><pre><code class='swift'><span class='line'><span class="k">class</span> <span class="n">UserSessionController</span> <span class="p">{</span>
+</span><span class='line'>
+</span><span class='line'>    <span class="c1">// MARK: - UserSession</span>
+</span><span class='line'>
+</span><span class='line'>    <span class="n">private</span><span class="p">(</span><span class="kr">set</span><span class="p">)</span> <span class="nl">userSession</span><span class="p">:</span> <span class="n">UserSession</span><span class="o">?</span> <span class="p">{</span>
+</span><span class='line'>        <span class="kr">didSet</span> <span class="p">{</span>
+</span><span class='line'>            <span class="n">oldValue</span><span class="o">?</span><span class="p">.</span><span class="n">close</span><span class="p">()</span>
+</span><span class='line'>            <span class="n">userSession</span><span class="o">?</span><span class="p">.</span><span class="n">open</span><span class="p">()</span>
+</span><span class='line'>        <span class="p">}</span>
+</span><span class='line'>    <span class="p">}</span>
+</span><span class='line'><span class="p">}</span>
+</span></code></pre></td></tr></table></div></figure>
+
+
+<p>Let’s start from opening of a new session. In this example I&rsquo;m not going to cover full flow of sign up / in since it is quite straightforward. For now lets assume, that we have <code>APIClient</code>, that talks to the backend. Result of login operation is a <code>UserSessionPrototype</code> that we implemented earlier or <code>NSError</code> in case of network error:</p>
+
+<figure class='code'><figcaption><span>UserSessionController.swift  </span></figcaption>
+<div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
+<span class='line-number'>2</span>
+<span class='line-number'>3</span>
+<span class='line-number'>4</span>
+<span class='line-number'>5</span>
+<span class='line-number'>6</span>
+<span class='line-number'>7</span>
+<span class='line-number'>8</span>
+<span class='line-number'>9</span>
+<span class='line-number'>10</span>
+<span class='line-number'>11</span>
+<span class='line-number'>12</span>
+<span class='line-number'>13</span>
+<span class='line-number'>14</span>
+</pre></td><td class='code'><pre><code class='swift'><span class='line'><span class="n">private</span> <span class="k">let</span> <span class="n">apiClient</span> <span class="o">=</span> <span class="n">AuthorizationAPIClient</span><span class="p">()</span>
+</span><span class='line'>
+</span><span class='line'><span class="k">func</span> <span class="n">openSession</span><span class="p">(</span><span class="err">#</span><span class="nl">username</span><span class="p">:</span> <span class="n">String</span><span class="p">,</span> <span class="nl">password</span><span class="p">:</span> <span class="n">String</span><span class="p">,</span> <span class="nl">completion</span><span class="p">:</span> <span class="p">(</span><span class="n">UserSession</span><span class="o">?</span><span class="p">,</span> <span class="bp">NSError</span><span class="o">?</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Void</span><span class="p">)</span> <span class="p">{</span>
+</span><span class='line'>    <span class="k">let</span> <span class="nl">requestCompletion</span><span class="p">:</span> <span class="p">(</span><span class="n">UserSessionPrototype</span><span class="o">?</span><span class="p">,</span> <span class="bp">NSError</span><span class="o">?</span><span class="p">)</span> <span class="o">=</span> <span class="p">{</span> <span class="n">prototype</span><span class="p">,</span> <span class="n">error</span> <span class="k">in</span>
+</span><span class='line'>        <span class="k">if</span> <span class="k">let</span> <span class="n">prototype</span> <span class="o">=</span> <span class="n">prototype</span> <span class="p">{</span>
+</span><span class='line'>            <span class="nb">self</span><span class="p">.</span><span class="n">userSession</span> <span class="o">=</span> <span class="n">UserSession</span><span class="p">(</span><span class="nl">prototype</span><span class="p">:</span> <span class="n">prototype</span><span class="p">)</span>
+</span><span class='line'>            <span class="n">completion</span><span class="p">(</span><span class="nb">self</span><span class="p">.</span><span class="n">userSession</span><span class="p">,</span> <span class="nb">nil</span><span class="p">)</span>
+</span><span class='line'>        <span class="p">}</span> <span class="k">else</span> <span class="p">{</span>
+</span><span class='line'>            <span class="n">completion</span><span class="p">(</span><span class="nb">nil</span><span class="p">,</span> <span class="n">error</span><span class="p">)</span> <span class="c1">// preferrable to map error to the UserSessionControllet&#39;s level</span>
+</span><span class='line'>        <span class="p">}</span>
+</span><span class='line'>    <span class="p">}</span>
+</span><span class='line'>
+</span><span class='line'>    <span class="n">apiClient</span><span class="p">.</span><span class="n">loginWithUsername</span><span class="p">(</span><span class="n">username</span><span class="p">,</span> <span class="nl">password</span><span class="p">:</span> <span class="n">password</span><span class="p">,</span> <span class="nl">completion</span><span class="p">:</span> <span class="n">requestCompletion</span><span class="p">)</span>
+</span><span class='line'><span class="p">}</span>
+</span></code></pre></td></tr></table></div></figure>
+
+
+<blockquote><p>It is generally preferable to return an object that can cancel async operation. <code>Void</code> as a return type of any async operation should be ommited, but to keep our example simple I&rsquo;m ignoring this rule</p></blockquote>
+
+<p>Session closing is a oneline function:</p>
+
+<figure class='code'><figcaption><span>UserSessionController.swift  </span></figcaption>
+<div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
+<span class='line-number'>2</span>
+<span class='line-number'>3</span>
+</pre></td><td class='code'><pre><code class='swift'><span class='line'><span class="k">func</span> <span class="nf">closeSession</span><span class="p">()</span> <span class="p">{</span>
+</span><span class='line'>    <span class="n">userSession</span> <span class="o">=</span> <span class="nb">nil</span>
+</span><span class='line'><span class="p">}</span>
+</span></code></pre></td></tr></table></div></figure>
+
+
+<p>Now it is time for restoration! What do we need for it? Obviously to preserve opened user session&rsquo;s identifier between apllication launches. Best place to update persistent identifier value is <code>userSession</code>&rsquo;s <a href="http://www.codingexplorer.com/swift-property-observers/">didSet</a>. For storage lets go with <a href="https://developer.apple.com/library/mac/documentation/Cocoa/Reference/Foundation/Classes/NSUserDefaults_Class/">NSUserDefaults</a>:</p>
+
+<figure class='code'><figcaption><span>UserSessionController.swift  </span></figcaption>
+<div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
+<span class='line-number'>2</span>
+<span class='line-number'>3</span>
+<span class='line-number'>4</span>
+<span class='line-number'>5</span>
+<span class='line-number'>6</span>
+<span class='line-number'>7</span>
+<span class='line-number'>8</span>
+<span class='line-number'>9</span>
+<span class='line-number'>10</span>
+<span class='line-number'>11</span>
+<span class='line-number'>12</span>
+<span class='line-number'>13</span>
+<span class='line-number'>14</span>
+<span class='line-number'>15</span>
+<span class='line-number'>16</span>
+<span class='line-number'>17</span>
+<span class='line-number'>18</span>
+<span class='line-number'>19</span>
+<span class='line-number'>20</span>
+<span class='line-number'>21</span>
+<span class='line-number'>22</span>
+<span class='line-number'>23</span>
+<span class='line-number'>24</span>
+<span class='line-number'>25</span>
+<span class='line-number'>26</span>
+<span class='line-number'>27</span>
+<span class='line-number'>28</span>
+<span class='line-number'>29</span>
+<span class='line-number'>30</span>
+<span class='line-number'>31</span>
+<span class='line-number'>32</span>
+<span class='line-number'>33</span>
+<span class='line-number'>34</span>
+<span class='line-number'>35</span>
+<span class='line-number'>36</span>
+<span class='line-number'>37</span>
+<span class='line-number'>38</span>
+<span class='line-number'>39</span>
+<span class='line-number'>40</span>
+<span class='line-number'>41</span>
+<span class='line-number'>42</span>
+<span class='line-number'>43</span>
+<span class='line-number'>44</span>
+<span class='line-number'>45</span>
+</pre></td><td class='code'><pre><code class='swift'><span class='line'><span class="c1">// MARK: - Init</span>
+</span><span class='line'>
+</span><span class='line'><span class="k">let</span> <span class="nl">userDefaults</span><span class="p">:</span> <span class="bp">NSUserDefaults</span>
+</span><span class='line'><span class="k">init</span><span class="p">(</span><span class="nl">userDefaults</span><span class="p">:</span> <span class="bp">NSUserDefaults</span><span class="p">)</span> <span class="p">{</span>
+</span><span class='line'>    <span class="nb">self</span><span class="p">.</span><span class="n">userDefaults</span> <span class="o">=</span> <span class="n">userDefaults</span>
+</span><span class='line'><span class="p">}</span>
+</span><span class='line'>
+</span><span class='line'><span class="c1">// MARK: - Restoration</span>
+</span><span class='line'>
+</span><span class='line'><span class="n">private</span> <span class="k">static</span> <span class="k">let</span> <span class="n">userSessionKey</span> <span class="o">=</span> <span class="s">&quot;your.app.bundle.id.userSession&quot;</span>
+</span><span class='line'><span class="n">private</span> <span class="k">var</span> <span class="nl">userSessionIdentifier</span><span class="p">:</span> <span class="n">String</span><span class="o">?</span> <span class="p">{</span>
+</span><span class='line'>    <span class="kr">get</span> <span class="p">{</span>
+</span><span class='line'>        <span class="k">return</span> <span class="n">userDefaults</span><span class="p">.</span><span class="n">objectForKey</span><span class="p">(</span><span class="n">UserSessionController</span><span class="p">.</span><span class="n">userSessionKey</span><span class="p">)</span> <span class="kt">as</span><span class="o">?</span> <span class="n">String</span>
+</span><span class='line'>    <span class="p">}</span>
+</span><span class='line'>    <span class="kr">set</span> <span class="p">{</span>
+</span><span class='line'>        <span class="n">userDefaults</span><span class="p">.</span><span class="n">setObject</span><span class="p">(</span><span class="n">newValue</span><span class="p">,</span> <span class="nl">forKey</span><span class="p">:</span> <span class="n">UserSessionController</span><span class="p">.</span><span class="n">userSessionKey</span><span class="p">)</span>
+</span><span class='line'>        <span class="n">userDefaults</span><span class="p">.</span><span class="n">synchronize</span><span class="p">()</span>
+</span><span class='line'>    <span class="p">}</span>
+</span><span class='line'><span class="p">}</span>
+</span><span class='line'>
+</span><span class='line'><span class="k">func</span> <span class="n">restoreUserSession</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">UserSession</span><span class="o">?</span> <span class="p">{</span>
+</span><span class='line'>    <span class="n">assert</span><span class="p">(</span><span class="n">userSession</span> <span class="o">==</span> <span class="nb">nil</span><span class="p">,</span> <span class="s">&quot;It is illegal restore session while &quot;</span><span class="p">)</span>
+</span><span class='line'>
+</span><span class='line'>    <span class="k">if</span> <span class="k">let</span> <span class="n">identifier</span> <span class="o">=</span> <span class="n">userSessionIdentifier</span><span class="p">,</span> <span class="k">let</span> <span class="n">session</span> <span class="o">=</span> <span class="n">UserSession</span><span class="p">(</span><span class="nl">restorationIdentifier</span><span class="p">:</span> <span class="n">identifier</span><span class="p">)</span> <span class="p">{</span>
+</span><span class='line'>        <span class="nb">self</span><span class="p">.</span><span class="n">userSession</span> <span class="o">=</span> <span class="n">session</span>
+</span><span class='line'>        <span class="k">return</span> <span class="n">session</span>
+</span><span class='line'>    <span class="p">}</span>
+</span><span class='line'>
+</span><span class='line'>    <span class="k">return</span> <span class="nb">nil</span>
+</span><span class='line'><span class="p">}</span>
+</span><span class='line'>
+</span><span class='line'><span class="k">var</span> <span class="nl">canRestoreUserSession</span><span class="p">:</span> <span class="n">Bool</span> <span class="p">{</span>
+</span><span class='line'>    <span class="k">return</span> <span class="n">userSessionIdentifier</span> <span class="o">!=</span> <span class="nb">nil</span>
+</span><span class='line'><span class="p">}</span>
+</span><span class='line'>
+</span><span class='line'><span class="c1">// MARK: - UserSession</span>
+</span><span class='line'>
+</span><span class='line'><span class="n">private</span><span class="p">(</span><span class="kr">set</span><span class="p">)</span> <span class="k">var</span> <span class="nl">userSession</span><span class="p">:</span> <span class="n">UserSession</span><span class="o">?</span> <span class="p">{</span>
+</span><span class='line'>    <span class="kr">didSet</span> <span class="p">{</span>
+</span><span class='line'>        <span class="n">oldValue</span><span class="o">?</span><span class="p">.</span><span class="n">close</span><span class="p">()</span>
+</span><span class='line'>        <span class="n">userSession</span><span class="o">?</span><span class="p">.</span><span class="n">open</span><span class="p">()</span>
+</span><span class='line'>
+</span><span class='line'>        <span class="n">userSessionIdentifier</span> <span class="o">=</span> <span class="n">userSession</span><span class="o">?</span><span class="p">.</span><span class="n">identifier</span>
+</span><span class='line'>    <span class="p">}</span>
+</span><span class='line'><span class="p">}</span>
+</span></code></pre></td></tr></table></div></figure>
+
+
+<p>Also we need to add initialization of &lsquo;UserSessionController&rsquo; into the root of the app:</p>
+
+<figure class='code'><figcaption><span>AppDelegate.swift  </span></figcaption>
+<div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
+<span class='line-number'>2</span>
+<span class='line-number'>3</span>
+<span class='line-number'>4</span>
+<span class='line-number'>5</span>
+<span class='line-number'>6</span>
+<span class='line-number'>7</span>
+<span class='line-number'>8</span>
+<span class='line-number'>9</span>
+<span class='line-number'>10</span>
+<span class='line-number'>11</span>
+<span class='line-number'>12</span>
+<span class='line-number'>13</span>
+<span class='line-number'>14</span>
+<span class='line-number'>15</span>
+<span class='line-number'>16</span>
+</pre></td><td class='code'><pre><code class='swift'><span class='line'><span class="p">@</span><span class="n">UIApplicationMain</span>
+</span><span class='line'><span class="k">class</span> <span class="nl">AppDelegate</span><span class="p">:</span> <span class="bp">UIResponder</span><span class="p">,</span> <span class="bp">UIApplicationDelegate</span> <span class="p">{</span>
+</span><span class='line'>
+</span><span class='line'>    <span class="k">var</span> <span class="nl">window</span><span class="p">:</span> <span class="bp">UIWindow</span><span class="o">?</span>
+</span><span class='line'>    <span class="k">let</span> <span class="n">userSessionController</span> <span class="o">=</span> <span class="n">UserSessionController</span><span class="p">(</span><span class="nl">userDefaults</span><span class="p">:</span> <span class="bp">NSUserDefaults</span><span class="p">.</span><span class="n">standardUserDefaults</span><span class="p">())</span>
+</span><span class='line'>
+</span><span class='line'>    <span class="k">func</span> <span class="n">application</span><span class="p">(</span><span class="nl">application</span><span class="p">:</span> <span class="bp">UIApplication</span><span class="p">,</span> <span class="n">didFinishLaunchingWithOptions</span> <span class="nl">launchOptions</span><span class="p">:</span> <span class="p">[</span><span class="nl">NSObject</span><span class="p">:</span> <span class="n">AnyObject</span><span class="p">]</span><span class="o">?</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Bool</span> <span class="p">{</span>
+</span><span class='line'>        <span class="k">if</span> <span class="n">userSessionController</span><span class="p">.</span><span class="n">canRestoreUserSession</span> <span class="p">{</span>
+</span><span class='line'>            <span class="c1">// lets restore it</span>
+</span><span class='line'>        <span class="p">}</span>  <span class="k">else</span> <span class="p">{</span>
+</span><span class='line'>            <span class="c1">// we need to show login</span>
+</span><span class='line'>        <span class="p">}</span>
+</span><span class='line'>
+</span><span class='line'>        <span class="k">return</span> <span class="nb">true</span>
+</span><span class='line'>    <span class="p">}</span>
+</span><span class='line'><span class="p">}</span>
+</span></code></pre></td></tr></table></div></figure>
+
+
+<h4>Extras</h4>
+
+<p>Ok it seems that we&rsquo;re done with basic implementation. Is there anything useful we can add out of the box? User&rsquo;s data management convenience! By a simple path utility added to the session we can easily distinguish any user&rsquo;s files physically, so you no longer have to care about possible collisions.</p>
+
+<p>Briefly our <code>Documents</code> and &lsquo;Caches&rsquo; path will be dependand on <code>UserSession.identifier</code>:</p>
+
+<figure class='code'><figcaption><span>UserSessionPathBuilder.swift </span></figcaption>
+<div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
+<span class='line-number'>2</span>
+<span class='line-number'>3</span>
+<span class='line-number'>4</span>
+<span class='line-number'>5</span>
+<span class='line-number'>6</span>
+<span class='line-number'>7</span>
+<span class='line-number'>8</span>
+<span class='line-number'>9</span>
+<span class='line-number'>10</span>
+<span class='line-number'>11</span>
+<span class='line-number'>12</span>
+<span class='line-number'>13</span>
+<span class='line-number'>14</span>
+<span class='line-number'>15</span>
+<span class='line-number'>16</span>
+<span class='line-number'>17</span>
+<span class='line-number'>18</span>
+<span class='line-number'>19</span>
+<span class='line-number'>20</span>
+<span class='line-number'>21</span>
+<span class='line-number'>22</span>
+</pre></td><td class='code'><pre><code class='swift'><span class='line'><span class="k">class</span> <span class="n">UserSessionPathBuilder</span> <span class="p">{</span>
+</span><span class='line'>
+</span><span class='line'>    <span class="n">private</span> <span class="k">let</span> <span class="nl">identifier</span><span class="p">:</span> <span class="n">String</span>
+</span><span class='line'>    <span class="k">init</span><span class="p">(</span><span class="nl">userSession</span><span class="p">:</span> <span class="n">UserSession</span><span class="p">)</span> <span class="p">{</span>
+</span><span class='line'>        <span class="n">identifier</span> <span class="o">=</span> <span class="n">userSession</span><span class="p">.</span><span class="n">identifier</span>
+</span><span class='line'>    <span class="p">}</span>
+</span><span class='line'>
+</span><span class='line'>    <span class="n">private</span> <span class="k">func</span> <span class="n">pathForDirectory</span><span class="p">(</span><span class="nl">directory</span><span class="p">:</span> <span class="n">NSSearchPathDirectory</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">String</span> <span class="p">{</span>
+</span><span class='line'>        <span class="k">let</span> <span class="n">directory</span> <span class="o">=</span> <span class="n">NSSearchPathForDirectoriesInDomains</span><span class="p">(</span><span class="n">directory</span><span class="p">,</span> <span class="p">.</span><span class="n">UserDomainMask</span><span class="p">,</span> <span class="nb">true</span><span class="p">).</span><span class="n">first</span> <span class="kt">as</span><span class="o">!</span> <span class="n">String</span>
+</span><span class='line'>        <span class="k">return</span> <span class="n">directory</span><span class="p">.</span><span class="n">stringByAppendingPathComponent</span><span class="p">(</span><span class="s">&quot;user_session&quot;</span><span class="p">)</span>
+</span><span class='line'>    <span class="p">}</span>
+</span><span class='line'>
+</span><span class='line'>    <span class="c1">// ~/Documents/user_session/identifier/</span>
+</span><span class='line'>    <span class="k">func</span> <span class="n">documentDirectory</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">String</span> <span class="p">{</span>
+</span><span class='line'>        <span class="k">return</span> <span class="n">pathForDirectory</span><span class="p">(.</span><span class="n">DocumentDirectory</span><span class="p">).</span><span class="n">stringByAppendingPathComponent</span><span class="p">(</span><span class="n">identifier</span><span class="p">)</span>
+</span><span class='line'>    <span class="p">}</span>
+</span><span class='line'>
+</span><span class='line'>    <span class="c1">// ~/Library/Caches/user_session/identifier/</span>
+</span><span class='line'>    <span class="k">func</span> <span class="n">cachesDirectory</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">String</span> <span class="p">{</span>
+</span><span class='line'>        <span class="k">return</span> <span class="n">pathForDirectory</span><span class="p">(.</span><span class="n">CachesDirectory</span><span class="p">).</span><span class="n">stringByAppendingPathComponent</span><span class="p">(</span><span class="n">identifier</span><span class="p">)</span>
+</span><span class='line'>    <span class="p">}</span>
+</span><span class='line'><span class="p">}</span>
+</span></code></pre></td></tr></table></div></figure>
+
+
+<p>Adding this to the <code>UserSession</code>:</p>
+
+<figure class='code'><figcaption><span>UserSession.swift </span></figcaption>
+<div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
+<span class='line-number'>2</span>
+<span class='line-number'>3</span>
+</pre></td><td class='code'><pre><code class='swift'><span class='line'><span class="n">lazy</span> <span class="n">private</span><span class="p">(</span><span class="kr">set</span><span class="p">)</span> <span class="k">var</span> <span class="nl">pathBuilder</span><span class="p">:</span> <span class="n">UserSessionPathBuilder</span> <span class="o">=</span> <span class="p">{</span> <span class="p">[</span><span class="kr">unowned</span> <span class="nb">self</span><span class="p">]</span> <span class="k">in</span>
+</span><span class='line'>    <span class="k">return</span> <span class="n">UserSessionPathBuilder</span><span class="p">(</span><span class="nl">userSession</span><span class="p">:</span> <span class="nb">self</span><span class="p">)</span>
+</span><span class='line'><span class="p">}()</span>
+</span></code></pre></td></tr></table></div></figure>
+
+
+<p>Now when you&rsquo;re going to setup CoreData stack there is a great utility for &ldquo;path consulting&rdquo;. For sure, final desicion of where to store any user&rsquo;s data is up to the implementation but existence of such path utility pushes developer to do it <code>right</code> ;)</p>
+
+<h3>Summary</h3>
+
+<p><code>UserSession</code> is a great %your_app_name% citizen:</p>
+
+<ul>
+<li>amazing starting point to stop using <a href="https://en.wikipedia.org/wiki/Singleton_pattern">sharedManagers</a> and take control over of your services!</li>
+<li>gives you entry point to perform any neccessary logout cleanup</li>
+<li>helps to store your data more organized</li>
+<li>can indicates about invalidated auth tokens by updating <code>state</code> value</li>
+<li>abstraction that I&rsquo;d like to know about few years earlier</li>
+</ul>
+
+
+<p>Check out <strong><a href="https://github.com/dimazen/UserSessionSample">sample source code</a></strong> on the github!</p>
+</div>
+  
+  
+
+
+    </article>
   
   
     <article>
