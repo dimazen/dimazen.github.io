@@ -14,42 +14,72 @@
       color-scheme: dark;
       --text: #f7f8fc;
       --muted: #aab4c7;
-      --line: rgba(215, 227, 255, .13);
+      --line: rgba(215, 227, 255, .16);
+      --hero: 680px;
+      --hero: max(680px, min(850px, 100svh));
+      --galaxy-position: center 48%;
     }
     * { box-sizing: border-box; }
     :lang(ko) { word-break: keep-all; }
     html { min-width: 320px; background: #080d19; }
     body {
+      position: relative;
+      isolation: isolate;
       margin: 0;
       color: var(--text);
-      background: #080d19;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro", system-ui, sans-serif;
       -webkit-font-smoothing: antialiased;
     }
     .hero {
       position: relative;
       display: grid;
-      min-height: min(850px, 100svh);
-      min-height: max(680px, min(850px, 100svh));
-      place-items: center;
-      overflow: hidden;
-      padding: 64px 24px 80px;
+      min-height: var(--hero);
       isolation: isolate;
-      background: #080d19 url("/galaxy.jpg") center 48% / cover no-repeat;
+      place-items: center;
+      padding: 64px 24px 80px;
+    }
+    /* The galaxy fills the hero; below it, every other copy is flipped so the edges meet. */
+    .sky {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      overflow: hidden;
+    }
+    .sky i {
+      position: relative;
+      display: block;
+      height: var(--hero);
+      background: url("/galaxy-blur.webp") var(--galaxy-position) / cover no-repeat;
+    }
+    .sky i:first-child { background-image: url("/galaxy.webp"); }
+    .sky i:nth-child(even) { transform: scaleY(-1); }
+    /* The hero's bottom edge fades into the blur, so no sharp star is mirrored beside itself. */
+    .sky i:first-child::after {
+      position: absolute;
+      inset: 0;
+      content: "";
+      background: url("/galaxy-blur.webp") var(--galaxy-position) / cover no-repeat;
+      -webkit-mask-image: linear-gradient(to top, #000, transparent 56px);
+      mask-image: linear-gradient(to top, #000, transparent 56px);
+    }
+    .sky::after {
+      position: absolute;
+      inset: 0;
+      content: "";
+      background: linear-gradient(180deg, transparent calc(var(--hero) - 260px), rgba(5, 9, 18, .3) var(--hero), rgba(5, 9, 18, .66) calc(var(--hero) + 200px));
     }
     .hero::before {
       position: absolute;
       z-index: -1;
       inset: 0;
       content: "";
-      background:
-        linear-gradient(180deg, rgba(5, 9, 18, .24) 0%, rgba(5, 9, 18, .04) 35%, rgba(5, 9, 18, .62) 100%),
-        linear-gradient(90deg, rgba(5, 9, 18, .48), rgba(5, 9, 18, .04) 58%, rgba(5, 9, 18, .24));
+      background: radial-gradient(ellipse 460px 300px at 50% 50%, rgba(5, 9, 18, .36), rgba(5, 9, 18, .26) 50%, transparent);
     }
     .hero-content {
       width: min(100%, 620px);
       margin-top: -1vh;
       text-align: center;
+      text-shadow: 0 1px 14px rgba(5, 9, 18, .6);
     }
     .app-icon {
       display: block;
@@ -88,6 +118,7 @@
       font-weight: 650;
       letter-spacing: -.02em;
       text-decoration: none;
+      text-shadow: none;
       transition: background .18s ease, transform .18s ease;
     }
     .download:hover { background: #e9edf7; transform: translateY(-1px); }
@@ -98,12 +129,7 @@
       font-size: .78rem;
       letter-spacing: .015em;
     }
-    .features {
-      padding: clamp(72px, 9vw, 112px) 24px;
-      background:
-        radial-gradient(ellipse at 50% 0, rgba(69, 100, 158, .14), transparent 58%),
-        #080d19;
-    }
+    .features { padding: clamp(72px, 9vw, 112px) 24px; }
     .features-inner { width: min(100%, 850px); margin: 0 auto; }
     .eyebrow {
       margin: 0 0 15px;
@@ -170,13 +196,9 @@
     .languages a[aria-current] { color: #fff; }
     :is(.tagline, .download, h2):is(:lang(ja), :lang(ko), :lang(zh-Hans)) { letter-spacing: normal; }
     @media (max-width: 620px) {
+      :root { --hero: max(680px, 92svh); --galaxy-position: 51% center; }
       .hero {
-        min-height: max(680px, 92svh);
         padding: 48px 22px 68px;
-        background-position: 51% center;
-      }
-      .hero::before {
-        background: linear-gradient(180deg, rgba(5,9,18,.28), rgba(5,9,18,.08) 32%, rgba(5,9,18,.72));
       }
       .app-icon { width: 68px; height: 68px; }
       .tagline { max-width: 350px; }
@@ -196,6 +218,7 @@
 {{@script}}</script>
 </head>
 <body>
+  <div class="sky" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
   <main>
     <section class="hero" aria-labelledby="page-title">
       <div class="hero-content">

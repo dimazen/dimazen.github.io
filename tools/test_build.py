@@ -68,6 +68,18 @@ class PageTests(unittest.TestCase):
         for page in build.PAGES:
             self.assertIn(":lang(ko) { word-break: keep-all; }", build.render("ko", page, self.text))
 
+    def test_background_images_exist(self):
+        for page in build.PAGES:
+            for link in re.findall(r'url\("([^"]+)"\)', build.render("en", page, self.text)):
+                self.assertTrue((build.TOOLS.parent / link.lstrip("/")).is_file(), link)
+
+    def test_galaxy_continues_mirrored_and_blurred_below_the_hero(self):
+        html = build.render("en", "index", self.text)
+        self.assertIn('<div class="sky" aria-hidden="true"><i></i><i></i><i></i><i></i></div>', html)
+        self.assertIn(".sky i:nth-child(even) { transform: scaleY(-1); }", html)
+        self.assertIn('url("/galaxy.webp")', html)
+        self.assertIn('url("/galaxy-blur.webp")', html)
+
     def test_language_script_is_inlined(self):
         script = (build.TOOLS / "language.js").read_text("utf-8")
         for page in build.PAGES:
