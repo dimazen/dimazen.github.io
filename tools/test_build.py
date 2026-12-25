@@ -84,9 +84,9 @@ class PageTests(unittest.TestCase):
 
     def test_wide_windows_get_the_wide_galaxy_and_its_own_blur(self):
         html = build.render("en", "index", self.text)
-        self.assertIn('--galaxy: url("/galaxy.webp"); --galaxy-blur: url("/galaxy-blur.webp");', html)
+        self.assertIn('--galaxy: url("/galaxy.avif"); --galaxy-blur: url("/galaxy-blur.webp");', html)
         wide = html.split("@media (min-width: 1700px) {")[1].split("@media")[0]
-        self.assertIn('--galaxy: url("/galaxy-wide.webp"); --galaxy-blur: url("/galaxy-wide-blur.webp");', wide)
+        self.assertIn('--galaxy: url("/galaxy-wide.avif"); --galaxy-blur: url("/galaxy-wide-blur.webp");', wide)
 
     def test_language_script_is_inlined(self):
         script = (build.TOOLS / "language.js").read_text("utf-8")

@@ -31,7 +31,7 @@
       --hero: 680px;
       --hero: max(680px, min(850px, 100svh));
       --galaxy-position: center 48%;
-      --galaxy: url("/galaxy.webp"); --galaxy-blur: url("/galaxy-blur.webp");
+      --galaxy: url("/galaxy.avif"); --galaxy-blur: url("/galaxy-blur.webp");
     }
     * { box-sizing: border-box; }
     :lang(ko) { word-break: keep-all; }
@@ -211,7 +211,7 @@
     .languages a[aria-current] { color: #fff; }
     :is(.tagline, .download, h2):is(:lang(ja), :lang(ko), :lang(zh-Hans)) { letter-spacing: normal; }
     @media (min-width: 1700px) {
-      :root { --galaxy: url("/galaxy-wide.webp"); --galaxy-blur: url("/galaxy-wide-blur.webp"); }
+      :root { --galaxy: url("/galaxy-wide.avif"); --galaxy-blur: url("/galaxy-wide-blur.webp"); }
     }
     @media (max-width: 620px) {
       :root { --hero: max(680px, 92svh); --galaxy-position: 51% center; }
