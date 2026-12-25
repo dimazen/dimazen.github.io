@@ -77,8 +77,16 @@ class PageTests(unittest.TestCase):
         html = build.render("en", "index", self.text)
         self.assertIn('<div class="sky" aria-hidden="true"><i></i><i></i><i></i><i></i></div>', html)
         self.assertIn(".sky i:nth-child(even) { transform: scaleY(-1); }", html)
-        self.assertIn('url("/galaxy.webp")', html)
-        self.assertIn('url("/galaxy-blur.webp")', html)
+
+    def test_blurred_copy_shows_while_the_sharp_galaxy_loads(self):
+        html = build.render("en", "index", self.text)
+        self.assertIn("background-image: var(--galaxy), var(--galaxy-blur);", html)
+
+    def test_wide_windows_get_the_wide_galaxy_and_its_own_blur(self):
+        html = build.render("en", "index", self.text)
+        self.assertIn('--galaxy: url("/galaxy.webp"); --galaxy-blur: url("/galaxy-blur.webp");', html)
+        wide = html.split("@media (min-width: 1700px) {")[1].split("@media")[0]
+        self.assertIn('--galaxy: url("/galaxy-wide.webp"); --galaxy-blur: url("/galaxy-wide-blur.webp");', wide)
 
     def test_language_script_is_inlined(self):
         script = (build.TOOLS / "language.js").read_text("utf-8")

@@ -18,6 +18,7 @@
       --hero: 680px;
       --hero: max(680px, min(850px, 100svh));
       --galaxy-position: center 48%;
+      --galaxy: url("/galaxy.webp"); --galaxy-blur: url("/galaxy-blur.webp");
     }
     * { box-sizing: border-box; }
     :lang(ko) { word-break: keep-all; }
@@ -49,16 +50,17 @@
       position: relative;
       display: block;
       height: var(--hero);
-      background: url("/galaxy-blur.webp") var(--galaxy-position) / cover no-repeat;
+      background: var(--galaxy-blur) var(--galaxy-position) / cover no-repeat;
     }
-    .sky i:first-child { background-image: url("/galaxy.webp"); }
+    /* The small blurred copy shows until the sharp one has loaded. */
+    .sky i:first-child { background-image: var(--galaxy), var(--galaxy-blur); }
     .sky i:nth-child(even) { transform: scaleY(-1); }
     /* The hero's bottom edge fades into the blur, so no sharp star is mirrored beside itself. */
     .sky i:first-child::after {
       position: absolute;
       inset: 0;
       content: "";
-      background: url("/galaxy-blur.webp") var(--galaxy-position) / cover no-repeat;
+      background: var(--galaxy-blur) var(--galaxy-position) / cover no-repeat;
       -webkit-mask-image: linear-gradient(to top, #000, transparent 56px);
       mask-image: linear-gradient(to top, #000, transparent 56px);
     }
@@ -195,6 +197,9 @@
     .languages { display: flex; flex-wrap: wrap; flex-basis: 100%; gap: 8px 18px; }
     .languages a[aria-current] { color: #fff; }
     :is(.tagline, .download, h2):is(:lang(ja), :lang(ko), :lang(zh-Hans)) { letter-spacing: normal; }
+    @media (min-width: 1700px) {
+      :root { --galaxy: url("/galaxy-wide.webp"); --galaxy-blur: url("/galaxy-wide-blur.webp"); }
+    }
     @media (max-width: 620px) {
       :root { --hero: max(680px, 92svh); --galaxy-position: 51% center; }
       .hero {
