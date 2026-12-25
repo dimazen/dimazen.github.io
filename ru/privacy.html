@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ru" data-languages="en cs de es fr it ja ko pl pt-BR ru uk zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080a11">
+  <title>Политика конфиденциальности — Spacepaper</title>
+  <link rel="canonical" href="https://dimazen.github.io/ru/privacy.html">
+  <link rel="alternate" hreflang="en" href="https://dimazen.github.io/privacy.html">
+  <link rel="alternate" hreflang="cs" href="https://dimazen.github.io/cs/privacy.html">
+  <link rel="alternate" hreflang="de" href="https://dimazen.github.io/de/privacy.html">
+  <link rel="alternate" hreflang="es" href="https://dimazen.github.io/es/privacy.html">
+  <link rel="alternate" hreflang="fr" href="https://dimazen.github.io/fr/privacy.html">
+  <link rel="alternate" hreflang="it" href="https://dimazen.github.io/it/privacy.html">
+  <link rel="alternate" hreflang="ja" href="https://dimazen.github.io/ja/privacy.html">
+  <link rel="alternate" hreflang="ko" href="https://dimazen.github.io/ko/privacy.html">
+  <link rel="alternate" hreflang="pl" href="https://dimazen.github.io/pl/privacy.html">
+  <link rel="alternate" hreflang="pt-BR" href="https://dimazen.github.io/pt-BR/privacy.html">
+  <link rel="alternate" hreflang="ru" href="https://dimazen.github.io/ru/privacy.html">
+  <link rel="alternate" hreflang="uk" href="https://dimazen.github.io/uk/privacy.html">
+  <link rel="alternate" hreflang="zh-Hans" href="https://dimazen.github.io/zh-Hans/privacy.html">
+  <link rel="alternate" hreflang="x-default" href="https://dimazen.github.io/privacy.html">
+  <link rel="icon" type="image/png" href="/icon.png">
+  <style>
+    * { box-sizing: border-box; }
+    :lang(ko) { word-break: keep-all; }
+    body {
+      margin: 0; min-height: 100vh; padding: 64px 24px;
+      color: #f2eff8; background: #080a11;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    main, footer { width: min(100%, 680px); margin: 0 auto; }
+    footer { margin-top: 64px; font-size: .8rem; }
+    footer a { color: #aaa0ca; text-decoration: none; }
+    footer a:hover { color: #fff; text-decoration: underline; }
+    .languages { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+    .languages a[aria-current] { color: #fff; }
+    a { color: #c4b5fd; text-underline-offset: 4px; }
+    .back { color: #aaa0ca; font-size: .9rem; text-decoration: none; }
+    h1 { margin: 54px 0 10px; font-size: clamp(2.4rem, 7vw, 3.8rem); letter-spacing: -.06em; overflow-wrap: break-word; }
+    h1:is(:lang(ja), :lang(ko), :lang(zh-Hans)) { letter-spacing: normal; }
+    .date { color: #9690a5; font-size: .9rem; }
+    p { color: #c5c0d0; font-size: 1.02rem; line-height: 1.8; }
+  </style>
+  <script>
+const STORAGE_KEY = "spacepaper.language";
+
+function pickLanguage(saved, preferred, supported) {
+  if (supported.includes(saved)) return saved;
+  const base = (code) => code.toLowerCase().split("-")[0];
+  for (const wanted of preferred) {
+    const match =
+      supported.find((code) => code.toLowerCase() === wanted.toLowerCase()) ||
+      supported.find((code) => base(code) === base(wanted));
+    if (match) return match;
+  }
+  return "en";
+}
+
+// Someone arriving from another page of this site chose to come here.
+function shouldRedirect(path, referrer, origin) {
+  return (path === "/" || path === "/index.html") && !referrer.startsWith(origin + "/");
+}
+
+function savedLanguage() {
+  try {
+    return localStorage.getItem(STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function saveLanguage(code) {
+  try {
+    localStorage.setItem(STORAGE_KEY, code);
+  } catch {}
+}
+
+if (typeof module !== "undefined") {
+  module.exports = { pickLanguage, shouldRedirect };
+} else {
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest("[data-language]");
+    if (link) saveLanguage(link.dataset.language);
+  });
+  if (shouldRedirect(location.pathname, document.referrer, location.origin)) {
+    const supported = document.documentElement.dataset.languages.split(" ");
+    const code = pickLanguage(savedLanguage(), navigator.languages, supported);
+    if (code !== "en") location.replace(`/${code}/`);
+  }
+}
+</script>
+</head>
+<body>
+  <main>
+    <a class="back" href="/ru/">← Spacepaper</a>
+    <h1>Политика конфиденциальности</h1>
+    <p class="date">Последнее обновление: 25 декабря 2026 г.</p>
+    <p>Мы не собираем, не храним и не передаём персональные данные через сайт и приложение Spacepaper. Сайт и приложение Spacepaper не используют аналитику, технологии отслеживания и рекламные идентификаторы.</p>
+    <p>Сайт размещён на GitHub Pages, и GitHub в целях безопасности сохраняет IP-адреса посетителей. Других запросов третьим сторонам сайт не отправляет. Приложение не собирает сведения об использовании и не отправляет нам персональные данные. Если вы выберете язык, сайт запомнит его в вашем браузере. Этот выбор никогда не передаётся нам.</p>
+    <p>Если вы напишете в поддержку по электронной почте, сведения из вашего письма будут использованы только для ответа на ваш запрос.</p>
+    <p>Если у вас есть вопросы об этой политике, напишите нам: <a href="mailto:support@example.com">support@example.com</a>.</p>
+  </main>
+  <footer>
+    <nav class="languages" aria-label="Языки">
+      <a href="/privacy.html" lang="en" data-language="en">English</a>
+      <a href="/cs/privacy.html" lang="cs" data-language="cs">Čeština</a>
+      <a href="/de/privacy.html" lang="de" data-language="de">Deutsch</a>
+      <a href="/es/privacy.html" lang="es" data-language="es">Español</a>
+      <a href="/fr/privacy.html" lang="fr" data-language="fr">Français</a>
+      <a href="/it/privacy.html" lang="it" data-language="it">Italiano</a>
+      <a href="/ja/privacy.html" lang="ja" data-language="ja">日本語</a>
+      <a href="/ko/privacy.html" lang="ko" data-language="ko">한국어</a>
+      <a href="/pl/privacy.html" lang="pl" data-language="pl">Polski</a>
+      <a href="/pt-BR/privacy.html" lang="pt-BR" data-language="pt-BR">Português (Brasil)</a>
+      <a href="/ru/privacy.html" lang="ru" data-language="ru" aria-current="page">Русский</a>
+      <a href="/uk/privacy.html" lang="uk" data-language="uk">Українська</a>
+      <a href="/zh-Hans/privacy.html" lang="zh-Hans" data-language="zh-Hans">简体中文</a>
+    </nav>
+  </footer>
+</body>
+</html>

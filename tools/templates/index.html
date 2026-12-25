@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="{{@lang}}" data-languages="{{@languages}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d19">
+  <meta name="description" content="{{meta.description}}">
+  <title>{{meta.title}}</title>
+  <link rel="canonical" href="{{@canonical}}">
+  {{@alternates}}
+  <link rel="icon" type="image/png" href="/icon.png">
+  <style>
+    :root {
+      color-scheme: dark;
+      --text: #f7f8fc;
+      --muted: #aab4c7;
+      --line: rgba(215, 227, 255, .13);
+    }
+    * { box-sizing: border-box; }
+    :lang(ko) { word-break: keep-all; }
+    html { min-width: 320px; background: #080d19; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background: #080d19;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .hero {
+      position: relative;
+      display: grid;
+      min-height: min(850px, 100svh);
+      min-height: max(680px, min(850px, 100svh));
+      place-items: center;
+      overflow: hidden;
+      padding: 64px 24px 80px;
+      isolation: isolate;
+      background: #080d19 url("/galaxy.jpg") center 48% / cover no-repeat;
+    }
+    .hero::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      content: "";
+      background:
+        linear-gradient(180deg, rgba(5, 9, 18, .24) 0%, rgba(5, 9, 18, .04) 35%, rgba(5, 9, 18, .62) 100%),
+        linear-gradient(90deg, rgba(5, 9, 18, .48), rgba(5, 9, 18, .04) 58%, rgba(5, 9, 18, .24));
+    }
+    .hero-content {
+      width: min(100%, 620px);
+      margin-top: -1vh;
+      text-align: center;
+    }
+    .app-icon {
+      display: block;
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 22px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(3.4rem, 8vw, 5.4rem);
+      line-height: 1;
+      letter-spacing: -.075em;
+      font-weight: 650;
+    }
+    .tagline {
+      max-width: 490px;
+      margin: 20px auto 30px;
+      color: rgba(247,248,252,.9);
+      font-size: clamp(1.05rem, 2.4vw, 1.25rem);
+      line-height: 1.55;
+      letter-spacing: -.02em;
+      text-wrap: balance;
+    }
+    .download {
+      display: inline-flex;
+      min-height: 54px;
+      align-items: center;
+      justify-content: center;
+      padding: 0 22px;
+      border: 1px solid rgba(255,255,255,.65);
+      border-radius: 13px;
+      color: #10131b;
+      background: #fff;
+      box-shadow: 0 8px 30px rgba(0,0,0,.24);
+      font-size: .96rem;
+      font-weight: 650;
+      letter-spacing: -.02em;
+      text-decoration: none;
+      transition: background .18s ease, transform .18s ease;
+    }
+    .download:hover { background: #e9edf7; transform: translateY(-1px); }
+    .download:focus-visible, a:focus-visible { outline: 3px solid #c6d5ff; outline-offset: 4px; }
+    .requirements {
+      margin: 17px 0 0;
+      color: rgba(236,241,252,.68);
+      font-size: .78rem;
+      letter-spacing: .015em;
+    }
+    .features {
+      padding: clamp(72px, 9vw, 112px) 24px;
+      background:
+        radial-gradient(ellipse at 50% 0, rgba(69, 100, 158, .14), transparent 58%),
+        #080d19;
+    }
+    .features-inner { width: min(100%, 850px); margin: 0 auto; }
+    .eyebrow {
+      margin: 0 0 15px;
+      color: #91a8d1;
+      font-size: .72rem;
+      font-weight: 650;
+      letter-spacing: .16em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+    h2 {
+      margin: 0 0 42px;
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      font-weight: 550;
+      letter-spacing: -.055em;
+      text-align: center;
+      text-wrap: balance;
+    }
+    .feature-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 52px;
+      margin: 0;
+      padding: 0;
+      border-top: 1px solid var(--line);
+      list-style: none;
+    }
+    .feature-list li {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 22px 0;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .96rem;
+      line-height: 1.65;
+    }
+    .dot {
+      flex: 0 0 6px;
+      width: 6px;
+      height: 6px;
+      margin-top: .68em;
+      border-radius: 50%;
+      background: #a9c2f2;
+      box-shadow: 0 0 10px rgba(169,194,242,.5);
+    }
+    .feature-list strong { color: #f0f3fa; font-weight: 550; }
+    footer {
+      display: flex;
+      flex-wrap: wrap;
+      width: min(100% - 48px, 1050px);
+      padding: 32px 0;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin: 0 auto;
+      color: rgba(220,229,245,.48);
+      font-size: .8rem;
+    }
+    footer a { color: rgba(226,234,248,.72); text-decoration: none; }
+    footer a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 22px; }
+    .languages { display: flex; flex-wrap: wrap; flex-basis: 100%; gap: 8px 18px; }
+    .languages a[aria-current] { color: #fff; }
+    :is(.tagline, .download, h2):is(:lang(ja), :lang(ko), :lang(zh-Hans)) { letter-spacing: normal; }
+    @media (max-width: 620px) {
+      .hero {
+        min-height: max(680px, 92svh);
+        padding: 48px 22px 68px;
+        background-position: 51% center;
+      }
+      .hero::before {
+        background: linear-gradient(180deg, rgba(5,9,18,.28), rgba(5,9,18,.08) 32%, rgba(5,9,18,.72));
+      }
+      .app-icon { width: 68px; height: 68px; }
+      .tagline { max-width: 350px; }
+      .feature-list { grid-template-columns: 1fr; }
+      h2 { margin-bottom: 32px; }
+      footer {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .download { transition: none; }
+      .download:hover { transform: none; }
+    }
+  </style>
+  <script>
+{{@script}}</script>
+</head>
+<body>
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-content">
+        <img class="app-icon" src="/icon.png" width="76" height="76" alt="{{icon.alt}}">
+        <h1 id="page-title">Spacepaper</h1>
+        <p class="tagline">{{hero.tagline}}</p>
+        <a class="download" href="{{@download}}">
+          {{hero.download}}
+        </a>
+        <p class="requirements">{{hero.requirements}}</p>
+      </div>
+    </section>
+
+    <section class="features" aria-labelledby="features-title">
+      <div class="features-inner">
+        <p class="eyebrow">Spacepaper</p>
+        <h2 id="features-title">{{features.title}}</h2>
+        <ul class="feature-list">
+          <li><span class="dot" aria-hidden="true"></span><span><strong>{{features.live.title}}</strong> {{features.live.body}}</span></li>
+          <li><span class="dot" aria-hidden="true"></span><span><strong>{{features.macos.title}}</strong> {{features.macos.body}}</span></li>
+          <li><span class="dot" aria-hidden="true"></span><span><strong>{{features.view.title}}</strong> {{features.view.body}}</span></li>
+          <li><span class="dot" aria-hidden="true"></span><span><strong>{{features.displays.title}}</strong> {{features.displays.body}}</span></li>
+          <li><span class="dot" aria-hidden="true"></span><span><strong>{{features.power.title}}</strong> {{features.power.body}}</span></li>
+          <li><span class="dot" aria-hidden="true"></span><span><strong>{{features.battery.title}}</strong> {{features.battery.body}}</span></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <span>© 2026 Dima Vorona</span>
+    <div class="footer-links">
+      <a href="{{@mail}}">{{footer.support}}</a>
+      <a href="{{@privacy}}">{{footer.privacy}}</a>
+    </div>
+    <nav class="languages" aria-label="{{footer.languages}}">
+      {{@menu}}
+    </nav>
+  </footer>
+</body>
+</html>

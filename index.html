@@ -1,1376 +1,309 @@
-
-<!DOCTYPE html>
-<!--[if IEMobile 7 ]><html class="no-js iem7"><![endif]-->
-<!--[if lt IE 9]><html class="no-js lte-ie8"><![endif]-->
-<!--[if (gt IE 8)|(gt IEMobile 7)|!(IEMobile)|!(IE)]><!--><html class="no-js" lang="en"><!--<![endif]-->
+<!doctype html>
+<html lang="en" data-languages="en cs de es fr it ja ko pl pt-BR ru uk zh-Hans">
 <head>
   <meta charset="utf-8">
-  <title>iOS on Zen</title>
-  <meta name="author" content="Dima Zen">
-
-  
-  <meta name="description" content="Intro Hello everyone. Topic that I’d like to discuss today is quite simple. What is it about and why do I need to talk about it? Usually when user &hellip;">
-  
-
-  <!-- http://t.co/dKP3o1e -->
-  <meta name="HandheldFriendly" content="True">
-  <meta name="MobileOptimized" content="320">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-
-  
-  <link rel="canonical" href="http://dimazen.github.io">
-  <link href="/favicon.png" rel="icon">
-  <link href="/stylesheets/screen.css" media="screen, projection" rel="stylesheet" type="text/css">
-  <link href="/atom.xml" rel="alternate" title="iOS on Zen" type="application/atom+xml">
-  <script src="/javascripts/modernizr-2.0.js"></script>
-  <script src="//ajax.googleapis.com/ajax/libs/jquery/1.9.1/jquery.min.js"></script>
-  <script>!window.jQuery && document.write(unescape('%3Cscript src="/javascripts/libs/jquery.min.js"%3E%3C/script%3E'))</script>
-  <script src="/javascripts/octopress.js" type="text/javascript"></script>
-  <!--Fonts from Google"s Web font directory at http://google.com/webfonts -->
-<link href="//fonts.googleapis.com/css?family=PT+Serif:regular,italic,bold,bolditalic" rel="stylesheet" type="text/css">
-<link href="//fonts.googleapis.com/css?family=Open+Sans" rel="stylesheet" type="text/css">
-<link href="//fonts.googleapis.com/css?family=Fjalla+One" rel="stylesheet" type="text/css">
-<!--- MathJax Configuration -->
-<script type="text/javascript" src="//cdn.mathjax.org/mathjax/latest/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
-  
-  <script type="text/javascript">
-    var _gaq = _gaq || [];
-    _gaq.push(['_setAccount', 'UA-58102117-1']);
-    _gaq.push(['_trackPageview']);
-
-    (function() {
-      var ga = document.createElement('script'); ga.type = 'text/javascript'; ga.async = true;
-      ga.src = ('https:' == document.location.protocol ? 'https://' : 'http://') + 'stats.g.doubleclick.net/dc.js';
-      var s = document.getElementsByTagName('script')[0]; s.parentNode.insertBefore(ga, s);
-    })();
-  </script>
-
-
-</head>
-
-<body   class="collapse-sidebar sidebar-footer" >
-  <header role="banner"><hgroup>
-  <h1><a href="/">iOS on Zen</a></h1>
-  
-    <h2>NSDevelopment blog</h2>
-  
-</hgroup>
-
-</header>
-  <nav role="navigation"><ul class="subscribe" data-subscription="rss">
-  <li><a href="/atom.xml" rel="subscribe-rss" title="subscribe via RSS" target="_blank"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="25" height="25" viewbox="0 0 100 100"><path class="social" d="M 13.310204,73.332654 C 5.967347,73.332654 0,79.322448 0,86.621428 c 0,7.338776 5.967347,13.262246 13.310204,13.262246 7.370408,0 13.328572,-5.92245 13.328572,-13.262246 0,-7.29898 -5.958164,-13.288774 -13.328572,-13.288774 z M 0.01530612,33.978572 V 53.143878 C 12.493878,53.143878 24.229592,58.02347 33.068368,66.865306 41.894898,75.685714 46.767346,87.47449 46.767346,100 h 19.25 C 66.017346,63.592858 36.4,33.979592 0.01530612,33.978572 l 0,0 z M 0.03877552,0 V 19.17449 C 44.54796,19.17551 80.77551,55.437756 80.77551,100 H 100 C 100,44.87653 55.15102,0 0.03877552,0 z"></path></svg></a></li>
-  
-</ul>
-  
-  
-  
-  
-  
-<ul class="subscribe">
-  <li><a href="https://github.com/dimazen" rel="subscribe-github" title="@dimazen on GitHub" target="_blank"><svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="25" height="25" viewbox="0 0 100 100"><path class="social" d="M 50,0 C 22.385714,0 0,22.385714 0,50 0,77.614286 22.385714,100 50,100 77.614286,100 100,77.614286 100,50 100,22.385714 77.614286,0 50,0 z m 29.692858,79.692858 c -3.859184,3.859182 -8.351022,6.887754 -13.35,9.00306 -1.27041,0.536736 -2.560204,1.009184 -3.867348,1.415306 v -7.493878 c 0,-3.938774 -1.35102,-6.835714 -4.053062,-8.690816 1.692858,-0.163264 3.24694,-0.390816 4.663266,-0.683672 1.416326,-0.292858 2.913266,-0.716328 4.491838,-1.27041 1.57857,-0.55408 2.994896,-1.213264 4.247958,-1.97755 1.253062,-0.765306 2.458164,-1.758164 3.613266,-2.978572 1.155102,-1.220408 2.12449,-2.604082 2.905102,-4.15 0.780612,-1.545918 1.4,-3.40204 1.855102,-5.566326 0.455102,-2.164286 0.683674,-4.54898 0.683674,-7.153062 0,-5.045918 -1.643878,-9.341836 -4.931634,-12.890816 C 77.44796,33.35 77.285714,29.10204 75.463266,24.512244 l -1.22143,-0.145918 c -0.845918,-0.09796 -2.368366,0.260204 -4.565306,1.07449 -2.196938,0.814286 -4.663264,2.14796 -7.396938,4.004082 -3.87449,-1.07449 -7.893878,-1.611224 -12.061224,-1.611224 -4.19898,0 -8.203062,0.536734 -12.012246,1.611224 -1.72449,-1.17245 -3.361224,-2.139796 -4.907142,-2.905102 C 31.753062,25.77449 30.516326,25.254082 29.587756,24.97653 28.660204,24.7 27.79796,24.528572 27,24.463266 c -0.79796,-0.0653 -1.310204,-0.08062 -1.537756,-0.04898 -0.22755,0.03164 -0.390816,0.0653 -0.487754,0.09796 -1.82347,4.62245 -1.985714,8.87143 -0.487756,12.743878 -3.287754,3.54796 -4.931632,7.844898 -4.931632,12.890816 0,2.604082 0.227552,4.988776 0.683674,7.153062 0.456122,2.164286 1.07449,4.020408 1.855102,5.566326 0.780612,1.545918 1.75,2.929592 2.905102,4.15 1.155102,1.220408 2.360204,2.213266 3.613264,2.978572 1.253062,0.766326 2.669388,1.42449 4.24796,1.97755 1.578572,0.554082 3.07551,0.976532 4.491836,1.27041 1.416328,0.292856 2.970408,0.521428 4.663266,0.683672 -2.669388,1.82347 -4.004082,4.720408 -4.004082,8.690816 v 7.639796 C 36.536734,89.818368 35.083674,89.3 33.656122,88.695918 c -4.99898,-2.115306 -9.490816,-5.143878 -13.35,-9.00306 -3.859184,-3.859184 -6.887754,-8.351022 -9.00306,-13.35 C 9.1163263,61.171428 8.0071428,55.67347 8.0071428,50 c 0,-5.67347 1.1091835,-11.171428 3.2969392,-16.342858 2.115306,-4.998978 5.143878,-9.490816 9.00306,-13.35 3.859184,-3.859182 8.351022,-6.887754 13.35,-9.00306 C 38.828572,9.1163266 44.32653,8.0071428 50,8.0071428 c 5.67347,0 11.171428,1.1091838 16.342858,3.2969392 5,2.115306 9.490816,5.143878 13.35,9.00306 3.859182,3.859184 6.887754,8.351022 9.00306,13.35 2.186736,5.17245 3.295918,10.67041 3.295918,16.342858 0,5.672448 -1.109182,11.171428 -3.296938,16.342858 -2.115306,4.998978 -5.143878,9.490816 -9.00204,13.35 l 0,0 z"></path></svg></a></li>
-</ul>
-  
-  
-  
-  
-  
-  
-  
-  
-    
-      <form action="https://www.google.com/search" method="get">
-        <fieldset role="search">
-          <input type="hidden" name="sitesearch" value="dimazen.github.io" />
-    
-          <input class="search" type="text" name="q" results="0" placeholder="Search"/>
-        </fieldset>
-      </form>
-  
-<ul class="main-navigation">
-  <li><a href="/">Blog</a></li>
-  <li><a href="/blog/archives">Archives</a></li>
-</ul>
-
-</nav>
-  <div id="main">
-    <div id="content">
-      <div class="blog-index">
-  
-  
-  
-    <article>
-      
-  <header>
-    
-      <h1 class="entry-title"><a href="/blog/2015/08/using-user-session-in-ios/">Using user session in iOS</a></h1>
-    
-    
-      <p class="meta">
-        
-
-
-
-
-<time class='entry-date' datetime='2015-08-11T12:51:39+03:00'><span class='date'><span class='date-month'>Aug</span> <span class='date-day'>11</span><span class='date-suffix'>th</span>, <span class='date-year'>2015</span></span> <span class='time'>12:51 pm</span></time>
-        
-        
-      </p>
-    
-  </header>
-
-
-  <div class="entry-content"><h3>Intro</h3>
-
-<p>Hello everyone. Topic that I’d like to discuss today is quite simple. What is it about and why do I need to talk about it? Usually when user gets registered / logged in there is no strict way to describe this state. Obviously when the app authorized the user we can retrieve bunch of information about it like: <code>APIClient.sharedClient().token != nil</code> or <code>UserStore.sharedStore().currentUser != nil</code>, or performing a DB query where <code>User.isCurrent == true</code> or all this at the same time. Literally there are lot of runtime attributes indicating about logged in user but nothing that combines it into a single object. Basically User Session is that missing abstraction that gives us a way to definitely describe current user state: logged in or not. I belive most of readers faced with logout case, whe you have stop all running services, probably remove user’s disk data, etc. I saw many places to handle logout cleanup but none of them feels comfortable: App Delegates, UIViewController that handles logout and so on. User Session is something that:
-- an object that definitely describes current login state
-- gives us a correct place to both start and stop services
-- we’ll talk today</p>
-
-<h3>Implementation</h3>
-
-<p>User Session abstraction neither new topic or a rocket science. It is used in most of the backend services, however it didn’t receive the attention it deserves in iOS-community (IMO). For core implementation we need 3 classes:</p>
-
-<ul>
-<li>User session itself</li>
-<li>User session controller to open, close and restore sessions as well as keep strong reference to current session</li>
-<li>User session prototype to encapsulate any login data (user, token, etc) before new session is opened</li>
-</ul>
-
-
-<h4>User Session Prototype</h4>
-
-<p>Lets start from user session and its prototype. Assume that both sign in / up request returns the following response:</p>
-
-<figure class='code'><div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
-<span class='line-number'>2</span>
-<span class='line-number'>3</span>
-<span class='line-number'>4</span>
-<span class='line-number'>5</span>
-<span class='line-number'>6</span>
-<span class='line-number'>7</span>
-<span class='line-number'>8</span>
-<span class='line-number'>9</span>
-</pre></td><td class='code'><pre><code class='json'><span class='line'><span class="p">{</span>
-</span><span class='line'>    <span class="nt">&quot;result&quot;</span><span class="p">:</span> <span class="p">{</span>
-</span><span class='line'>        <span class="nt">&quot;user&quot;</span><span class="p">:</span> <span class="p">{</span>
-</span><span class='line'>            <span class="nt">&quot;id&quot;</span><span class="p">:</span> <span class="s2">&quot;ee977806d72865&quot;</span><span class="p">,</span>
-</span><span class='line'>            <span class="nt">&quot;email&quot;</span><span class="p">:</span> <span class="s2">&quot;foo@bar.com&quot;</span><span class="p">,</span>
-</span><span class='line'>            <span class="nt">&quot;name&quot;</span><span class="p">:</span> <span class="s2">&quot;Foo Bar&quot;</span>
-</span><span class='line'>        <span class="p">}</span>
-</span><span class='line'>    <span class="p">}</span>
-</span><span class='line'><span class="p">}</span>
-</span></code></pre></td></tr></table></div></figure>
-
-
-<p>In order to be passed around this JSON it needs to be encapsulated into an object, not a plain <code>Dictionary</code>:</p>
-
-<figure class='code'><figcaption><span>UserSessionPrototype.swift </span></figcaption>
-<div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
-<span class='line-number'>2</span>
-<span class='line-number'>3</span>
-<span class='line-number'>4</span>
-<span class='line-number'>5</span>
-<span class='line-number'>6</span>
-<span class='line-number'>7</span>
-<span class='line-number'>8</span>
-<span class='line-number'>9</span>
-<span class='line-number'>10</span>
-<span class='line-number'>11</span>
-<span class='line-number'>12</span>
-<span class='line-number'>13</span>
-<span class='line-number'>14</span>
-</pre></td><td class='code'><pre><code class='swift'><span class='line'><span class="k">struct</span> <span class="n">UserSessionPrototype</span> <span class="p">{</span>
-</span><span class='line'>
-</span><span class='line'>    <span class="k">let</span> <span class="nl">identifier</span><span class="p">:</span> <span class="n">String</span>
-</span><span class='line'>    <span class="k">let</span> <span class="nl">userInfo</span><span class="p">:</span> <span class="p">[</span><span class="nl">String</span><span class="p">:</span> <span class="n">AnyObject</span><span class="p">]</span>
-</span><span class='line'>
-</span><span class='line'>    <span class="k">init</span><span class="p">(</span><span class="nl">response</span><span class="p">:</span> <span class="p">[</span><span class="nl">String</span><span class="p">:</span> <span class="n">AnyObject</span><span class="p">])</span> <span class="p">{</span>
-</span><span class='line'>        <span class="c1">// Dirty parsing to simplify our example</span>
-</span><span class='line'>        <span class="k">let</span> <span class="n">result</span> <span class="o">=</span> <span class="n">response</span><span class="p">[</span><span class="s">&quot;result&quot;</span><span class="p">]</span> <span class="kt">as</span><span class="o">!</span> <span class="p">[</span><span class="nl">String</span><span class="p">:</span> <span class="n">AnyObject</span><span class="p">]</span>
-</span><span class='line'>        <span class="k">let</span> <span class="n">user</span> <span class="o">=</span> <span class="n">result</span><span class="p">[</span><span class="s">&quot;user&quot;</span><span class="p">]</span> <span class="kt">as</span><span class="o">!</span> <span class="p">[</span><span class="nl">String</span><span class="p">:</span> <span class="n">AnyObject</span><span class="p">]</span>
-</span><span class='line'>
-</span><span class='line'>        <span class="n">identifier</span> <span class="o">=</span> <span class="n">user</span><span class="p">[</span><span class="s">&quot;id&quot;</span><span class="p">]</span> <span class="kt">as</span><span class="o">!</span> <span class="n">String</span>
-</span><span class='line'>        <span class="n">userInfo</span> <span class="o">=</span> <span class="n">user</span>
-</span><span class='line'>    <span class="p">}</span>
-</span><span class='line'><span class="p">}</span>
-</span></code></pre></td></tr></table></div></figure>
-
-
-<p><code>UserSessionPrototype</code> contains just 2 properties:</p>
-
-<ul>
-<li><code>identifier</code> of the user, which will be used to build <code>UserSession.identifier</code>. This is quite useful for preserving of session&rsquo;s data between logout / login actions</li>
-<li><code>userInfo</code>: simple Dictionary to keep all user data for session bootstrap</li>
-</ul>
-
-
-<blockquote><p>Prototype not necessarily should be so simple. It may combine <em>any</em> login data that is required for correct session bootstrap such as tokens, session trial limit and so on.</p></blockquote>
-
-<h4>User Session</h4>
-
-<p>What about <code>UserSession</code>? Obviously it should support <code>init</code> with prototype, restoration. What else? It needs to be able to bootstrap initial state and place to handle start &amp; stop of some services (timeline background update, etc).</p>
-
-<figure class='code'><figcaption><span>UserSession.swift </span></figcaption>
-<div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
-<span class='line-number'>2</span>
-<span class='line-number'>3</span>
-<span class='line-number'>4</span>
-<span class='line-number'>5</span>
-<span class='line-number'>6</span>
-<span class='line-number'>7</span>
-<span class='line-number'>8</span>
-<span class='line-number'>9</span>
-<span class='line-number'>10</span>
-<span class='line-number'>11</span>
-<span class='line-number'>12</span>
-<span class='line-number'>13</span>
-<span class='line-number'>14</span>
-<span class='line-number'>15</span>
-<span class='line-number'>16</span>
-<span class='line-number'>17</span>
-<span class='line-number'>18</span>
-<span class='line-number'>19</span>
-<span class='line-number'>20</span>
-<span class='line-number'>21</span>
-<span class='line-number'>22</span>
-<span class='line-number'>23</span>
-<span class='line-number'>24</span>
-<span class='line-number'>25</span>
-<span class='line-number'>26</span>
-<span class='line-number'>27</span>
-<span class='line-number'>28</span>
-<span class='line-number'>29</span>
-<span class='line-number'>30</span>
-<span class='line-number'>31</span>
-<span class='line-number'>32</span>
-<span class='line-number'>33</span>
-<span class='line-number'>34</span>
-<span class='line-number'>35</span>
-<span class='line-number'>36</span>
-<span class='line-number'>37</span>
-<span class='line-number'>38</span>
-<span class='line-number'>39</span>
-<span class='line-number'>40</span>
-<span class='line-number'>41</span>
-<span class='line-number'>42</span>
-</pre></td><td class='code'><pre><code class='swift'><span class='line'><span class="k">class</span> <span class="n">UserSession</span> <span class="p">{</span>
-</span><span class='line'>
-</span><span class='line'>    <span class="k">let</span> <span class="nl">identifier</span><span class="p">:</span> <span class="n">String</span> <span class="c1">// to uniquely identify session</span>
-</span><span class='line'>    <span class="n">private</span> <span class="k">let</span> <span class="nl">sessionPrototype</span><span class="p">:</span> <span class="n">UserSessionPrototype</span><span class="o">?</span>
-</span><span class='line'>
-</span><span class='line'>    <span class="c1">// MARK: - Init</span>
-</span><span class='line'>
-</span><span class='line'>    <span class="k">init</span><span class="p">(</span><span class="nl">prototype</span><span class="p">:</span> <span class="n">UserSessionPrototype</span><span class="p">)</span> <span class="p">{</span>
-</span><span class='line'>        <span class="n">identifier</span> <span class="o">=</span> <span class="n">prototype</span><span class="p">.</span><span class="n">identifier</span> <span class="c1">// any hashing function such as sha1 can be added here</span>
-</span><span class='line'>        <span class="n">sessionPrototype</span> <span class="o">=</span> <span class="n">prototype</span>
-</span><span class='line'>    <span class="p">}</span>
-</span><span class='line'>
-</span><span class='line'>    <span class="k">init</span><span class="o">?</span><span class="p">(</span><span class="n">restorationIdentifier</span> <span class="nl">identifier</span><span class="p">:</span> <span class="n">String</span><span class="p">)</span> <span class="p">{</span>
-</span><span class='line'>        <span class="nb">self</span><span class="p">.</span><span class="n">identifier</span> <span class="o">=</span> <span class="n">identifier</span>
-</span><span class='line'>        <span class="n">sessionPrototype</span> <span class="o">=</span> <span class="nb">nil</span>
-</span><span class='line'>
-</span><span class='line'>        <span class="k">let</span> <span class="n">canRestore</span> <span class="o">=</span> <span class="nb">true</span> <span class="c1">// check whether session for passed identifier can be successfuly restored or not</span>
-</span><span class='line'>        <span class="k">if</span> <span class="o">!</span><span class="n">canRestore</span> <span class="p">{</span>
-</span><span class='line'>            <span class="k">return</span> <span class="nb">nil</span>
-</span><span class='line'>        <span class="p">}</span>
-</span><span class='line'>    <span class="p">}</span>
-</span><span class='line'>
-</span><span class='line'>    <span class="c1">// MARK: - Open / Close</span>
-</span><span class='line'>
-</span><span class='line'>    <span class="k">func</span> <span class="n">open</span><span class="p">()</span> <span class="p">{</span>
-</span><span class='line'>        <span class="k">if</span> <span class="k">let</span> <span class="n">prototype</span> <span class="o">=</span> <span class="n">sessionPrototype</span> <span class="p">{</span>
-</span><span class='line'>            <span class="n">bootstrapFromPrototype</span><span class="p">(</span><span class="n">prototype</span><span class="p">)</span>
-</span><span class='line'>        <span class="p">}</span>
-</span><span class='line'>
-</span><span class='line'>        <span class="c1">// point to start any related services</span>
-</span><span class='line'>    <span class="p">}</span>
-</span><span class='line'>
-</span><span class='line'>    <span class="k">func</span> <span class="n">close</span><span class="p">()</span> <span class="p">{</span>
-</span><span class='line'>        <span class="c1">// point to stop any related services</span>
-</span><span class='line'>    <span class="p">}</span>
-</span><span class='line'>
-</span><span class='line'>    <span class="c1">// MARK: - Bootstrapping</span>
-</span><span class='line'>
-</span><span class='line'>    <span class="n">private</span> <span class="k">func</span> <span class="n">bootstrapFromPrototype</span><span class="p">(</span><span class="nl">prototype</span><span class="p">:</span> <span class="n">UserSessionPrototype</span><span class="p">)</span> <span class="p">{</span>
-</span><span class='line'>        <span class="c1">// map user data to a new user, setup db, etc</span>
-</span><span class='line'>    <span class="p">}</span>
-</span><span class='line'><span class="p">}</span>
-</span></code></pre></td></tr></table></div></figure>
-
-
-<p>Now lets talk about session restoration: in order to perform correct init you&rsquo;re free to check anything. In my real-world case I checked whether keychain has a valid token for passed identifier.</p>
-
-<p>What else we need to add to the session? Probably sort of a flag to definitely describe session&rsquo;s current state. It can be effectively used for further development like auth token refresh, logout and so on:</p>
-
-<ul>
-<li>Undefined - session hasn&rsquo;t been opened yet</li>
-<li>Opened - default session state</li>
-<li>Closed - session has been closed</li>
-<li>Invalid - user session bootstap failed or auth token has been invalidated</li>
-</ul>
-
-
-<figure class='code'><figcaption><span>UserSession.swift </span></figcaption>
-<div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
-<span class='line-number'>2</span>
-<span class='line-number'>3</span>
-<span class='line-number'>4</span>
-<span class='line-number'>5</span>
-<span class='line-number'>6</span>
-<span class='line-number'>7</span>
-<span class='line-number'>8</span>
-<span class='line-number'>9</span>
-<span class='line-number'>10</span>
-<span class='line-number'>11</span>
-<span class='line-number'>12</span>
-<span class='line-number'>13</span>
-<span class='line-number'>14</span>
-<span class='line-number'>15</span>
-<span class='line-number'>16</span>
-<span class='line-number'>17</span>
-<span class='line-number'>18</span>
-<span class='line-number'>19</span>
-<span class='line-number'>20</span>
-<span class='line-number'>21</span>
-<span class='line-number'>22</span>
-<span class='line-number'>23</span>
-<span class='line-number'>24</span>
-<span class='line-number'>25</span>
-<span class='line-number'>26</span>
-<span class='line-number'>27</span>
-<span class='line-number'>28</span>
-<span class='line-number'>29</span>
-<span class='line-number'>30</span>
-<span class='line-number'>31</span>
-<span class='line-number'>32</span>
-<span class='line-number'>33</span>
-<span class='line-number'>34</span>
-<span class='line-number'>35</span>
-</pre></td><td class='code'><pre><code class='swift'><span class='line'><span class="k">enum</span> <span class="n">State</span> <span class="p">{</span>
-</span><span class='line'>    <span class="k">case</span> <span class="n">Undefined</span><span class="p">,</span> <span class="n">Opened</span><span class="p">,</span> <span class="n">Closed</span><span class="p">,</span> <span class="n">Invalid</span>
-</span><span class='line'><span class="p">}</span>
-</span><span class='line'>
-</span><span class='line'><span class="n">private</span><span class="p">(</span><span class="kr">set</span><span class="p">)</span> <span class="k">var</span> <span class="nl">state</span><span class="p">:</span> <span class="n">State</span> <span class="o">=</span> <span class="p">.</span><span class="n">Undefined</span>
-</span><span class='line'>
-</span><span class='line'><span class="k">func</span> <span class="n">open</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">Bool</span> <span class="p">{</span>
-</span><span class='line'>    <span class="n">precondition</span><span class="p">(</span><span class="n">state</span> <span class="o">==</span> <span class="p">.</span><span class="n">Undefined</span><span class="p">)</span>
-</span><span class='line'>
-</span><span class='line'>    <span class="k">if</span> <span class="k">let</span> <span class="n">prototype</span> <span class="o">=</span> <span class="n">sessionPrototype</span> <span class="k">where</span> <span class="o">!</span><span class="n">bootstrapFromPrototype</span><span class="p">(</span><span class="n">prototype</span><span class="p">)</span> <span class="p">{</span>
-</span><span class='line'>        <span class="n">state</span> <span class="o">=</span> <span class="p">.</span><span class="n">Invalid</span>
-</span><span class='line'>        <span class="k">return</span> <span class="nb">false</span>
-</span><span class='line'>    <span class="p">}</span>
-</span><span class='line'>
-</span><span class='line'>    <span class="c1">// point to start any related services</span>
-</span><span class='line'>
-</span><span class='line'>    <span class="n">state</span> <span class="o">=</span> <span class="p">.</span><span class="n">Opened</span>
-</span><span class='line'>
-</span><span class='line'>    <span class="k">return</span> <span class="nb">true</span>
-</span><span class='line'><span class="p">}</span>
-</span><span class='line'>
-</span><span class='line'><span class="k">func</span> <span class="n">close</span><span class="p">()</span> <span class="p">{</span>
-</span><span class='line'>    <span class="n">precondition</span><span class="p">(</span><span class="n">state</span> <span class="o">==</span> <span class="p">.</span><span class="n">Opened</span> <span class="o">||</span> <span class="n">state</span> <span class="o">==</span> <span class="p">.</span><span class="n">Invalid</span><span class="p">)</span>
-</span><span class='line'>    <span class="c1">// point to stop any related services</span>
-</span><span class='line'>
-</span><span class='line'>    <span class="n">state</span> <span class="o">=</span> <span class="p">.</span><span class="n">Closed</span>
-</span><span class='line'><span class="p">}</span>
-</span><span class='line'>
-</span><span class='line'><span class="c1">// MARK: - Bootstrapping</span>
-</span><span class='line'>
-</span><span class='line'><span class="n">private</span> <span class="k">func</span> <span class="n">bootstrapFromPrototype</span><span class="p">(</span><span class="nl">prototype</span><span class="p">:</span> <span class="n">UserSessionPrototype</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Bool</span> <span class="p">{</span>
-</span><span class='line'>    <span class="c1">// map user data to a new user, setup db, etc</span>
-</span><span class='line'>
-</span><span class='line'>    <span class="k">return</span> <span class="nb">true</span> <span class="c1">// bootstrap completed successfuly</span>
-</span><span class='line'><span class="p">}</span>
-</span></code></pre></td></tr></table></div></figure>
-
-
-<h4>User Session Controller</h4>
-
-<p>Now it is time to add controller to keep an eye on active session. As was mentioned above main responsibilities are:</p>
-
-<ul>
-<li>Open a new session as a result of sign up / in</li>
-<li>Close session</li>
-<li>Restore session</li>
-<li>Keep a strong reference to the opened session</li>
-</ul>
-
-
-<figure class='code'><figcaption><span>UserSessionController.swift  </span></figcaption>
-<div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
-<span class='line-number'>2</span>
-<span class='line-number'>3</span>
-<span class='line-number'>4</span>
-<span class='line-number'>5</span>
-<span class='line-number'>6</span>
-<span class='line-number'>7</span>
-<span class='line-number'>8</span>
-<span class='line-number'>9</span>
-<span class='line-number'>10</span>
-<span class='line-number'>11</span>
-</pre></td><td class='code'><pre><code class='swift'><span class='line'><span class="k">class</span> <span class="n">UserSessionController</span> <span class="p">{</span>
-</span><span class='line'>
-</span><span class='line'>    <span class="c1">// MARK: - UserSession</span>
-</span><span class='line'>
-</span><span class='line'>    <span class="n">private</span><span class="p">(</span><span class="kr">set</span><span class="p">)</span> <span class="nl">userSession</span><span class="p">:</span> <span class="n">UserSession</span><span class="o">?</span> <span class="p">{</span>
-</span><span class='line'>        <span class="kr">didSet</span> <span class="p">{</span>
-</span><span class='line'>            <span class="n">oldValue</span><span class="o">?</span><span class="p">.</span><span class="n">close</span><span class="p">()</span>
-</span><span class='line'>            <span class="n">userSession</span><span class="o">?</span><span class="p">.</span><span class="n">open</span><span class="p">()</span>
-</span><span class='line'>        <span class="p">}</span>
-</span><span class='line'>    <span class="p">}</span>
-</span><span class='line'><span class="p">}</span>
-</span></code></pre></td></tr></table></div></figure>
-
-
-<p>Let’s start from opening of a new session. In this example I&rsquo;m not going to cover full flow of sign up / in since it is quite straightforward. For now lets assume, that we have <code>APIClient</code>, that talks to the backend. Result of login operation is a <code>UserSessionPrototype</code> that we implemented earlier or <code>NSError</code> in case of network error:</p>
-
-<figure class='code'><figcaption><span>UserSessionController.swift  </span></figcaption>
-<div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
-<span class='line-number'>2</span>
-<span class='line-number'>3</span>
-<span class='line-number'>4</span>
-<span class='line-number'>5</span>
-<span class='line-number'>6</span>
-<span class='line-number'>7</span>
-<span class='line-number'>8</span>
-<span class='line-number'>9</span>
-<span class='line-number'>10</span>
-<span class='line-number'>11</span>
-<span class='line-number'>12</span>
-<span class='line-number'>13</span>
-<span class='line-number'>14</span>
-</pre></td><td class='code'><pre><code class='swift'><span class='line'><span class="n">private</span> <span class="k">let</span> <span class="n">apiClient</span> <span class="o">=</span> <span class="n">AuthorizationAPIClient</span><span class="p">()</span>
-</span><span class='line'>
-</span><span class='line'><span class="k">func</span> <span class="n">openSession</span><span class="p">(</span><span class="err">#</span><span class="nl">username</span><span class="p">:</span> <span class="n">String</span><span class="p">,</span> <span class="nl">password</span><span class="p">:</span> <span class="n">String</span><span class="p">,</span> <span class="nl">completion</span><span class="p">:</span> <span class="p">(</span><span class="n">UserSession</span><span class="o">?</span><span class="p">,</span> <span class="bp">NSError</span><span class="o">?</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Void</span><span class="p">)</span> <span class="p">{</span>
-</span><span class='line'>    <span class="k">let</span> <span class="nl">requestCompletion</span><span class="p">:</span> <span class="p">(</span><span class="n">UserSessionPrototype</span><span class="o">?</span><span class="p">,</span> <span class="bp">NSError</span><span class="o">?</span><span class="p">)</span> <span class="o">=</span> <span class="p">{</span> <span class="n">prototype</span><span class="p">,</span> <span class="n">error</span> <span class="k">in</span>
-</span><span class='line'>        <span class="k">if</span> <span class="k">let</span> <span class="n">prototype</span> <span class="o">=</span> <span class="n">prototype</span> <span class="p">{</span>
-</span><span class='line'>            <span class="nb">self</span><span class="p">.</span><span class="n">userSession</span> <span class="o">=</span> <span class="n">UserSession</span><span class="p">(</span><span class="nl">prototype</span><span class="p">:</span> <span class="n">prototype</span><span class="p">)</span>
-</span><span class='line'>            <span class="n">completion</span><span class="p">(</span><span class="nb">self</span><span class="p">.</span><span class="n">userSession</span><span class="p">,</span> <span class="nb">nil</span><span class="p">)</span>
-</span><span class='line'>        <span class="p">}</span> <span class="k">else</span> <span class="p">{</span>
-</span><span class='line'>            <span class="n">completion</span><span class="p">(</span><span class="nb">nil</span><span class="p">,</span> <span class="n">error</span><span class="p">)</span> <span class="c1">// preferrable to map error to the UserSessionControllet&#39;s level</span>
-</span><span class='line'>        <span class="p">}</span>
-</span><span class='line'>    <span class="p">}</span>
-</span><span class='line'>
-</span><span class='line'>    <span class="n">apiClient</span><span class="p">.</span><span class="n">loginWithUsername</span><span class="p">(</span><span class="n">username</span><span class="p">,</span> <span class="nl">password</span><span class="p">:</span> <span class="n">password</span><span class="p">,</span> <span class="nl">completion</span><span class="p">:</span> <span class="n">requestCompletion</span><span class="p">)</span>
-</span><span class='line'><span class="p">}</span>
-</span></code></pre></td></tr></table></div></figure>
-
-
-<blockquote><p>It is generally preferable to return an object that can cancel async operation. <code>Void</code> as a return type of any async operation should be ommited, but to keep our example simple I&rsquo;m ignoring this rule</p></blockquote>
-
-<p>Session closing is a oneline function:</p>
-
-<figure class='code'><figcaption><span>UserSessionController.swift  </span></figcaption>
-<div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
-<span class='line-number'>2</span>
-<span class='line-number'>3</span>
-</pre></td><td class='code'><pre><code class='swift'><span class='line'><span class="k">func</span> <span class="nf">closeSession</span><span class="p">()</span> <span class="p">{</span>
-</span><span class='line'>    <span class="n">userSession</span> <span class="o">=</span> <span class="nb">nil</span>
-</span><span class='line'><span class="p">}</span>
-</span></code></pre></td></tr></table></div></figure>
-
-
-<p>Now it is time for restoration! What do we need for it? Obviously to preserve opened user session&rsquo;s identifier between apllication launches. Best place to update persistent identifier value is <code>userSession</code>&rsquo;s <a href="http://www.codingexplorer.com/swift-property-observers/">didSet</a>. For storage lets go with <a href="https://developer.apple.com/library/mac/documentation/Cocoa/Reference/Foundation/Classes/NSUserDefaults_Class/">NSUserDefaults</a>:</p>
-
-<figure class='code'><figcaption><span>UserSessionController.swift  </span></figcaption>
-<div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
-<span class='line-number'>2</span>
-<span class='line-number'>3</span>
-<span class='line-number'>4</span>
-<span class='line-number'>5</span>
-<span class='line-number'>6</span>
-<span class='line-number'>7</span>
-<span class='line-number'>8</span>
-<span class='line-number'>9</span>
-<span class='line-number'>10</span>
-<span class='line-number'>11</span>
-<span class='line-number'>12</span>
-<span class='line-number'>13</span>
-<span class='line-number'>14</span>
-<span class='line-number'>15</span>
-<span class='line-number'>16</span>
-<span class='line-number'>17</span>
-<span class='line-number'>18</span>
-<span class='line-number'>19</span>
-<span class='line-number'>20</span>
-<span class='line-number'>21</span>
-<span class='line-number'>22</span>
-<span class='line-number'>23</span>
-<span class='line-number'>24</span>
-<span class='line-number'>25</span>
-<span class='line-number'>26</span>
-<span class='line-number'>27</span>
-<span class='line-number'>28</span>
-<span class='line-number'>29</span>
-<span class='line-number'>30</span>
-<span class='line-number'>31</span>
-<span class='line-number'>32</span>
-<span class='line-number'>33</span>
-<span class='line-number'>34</span>
-<span class='line-number'>35</span>
-<span class='line-number'>36</span>
-<span class='line-number'>37</span>
-<span class='line-number'>38</span>
-<span class='line-number'>39</span>
-<span class='line-number'>40</span>
-<span class='line-number'>41</span>
-<span class='line-number'>42</span>
-<span class='line-number'>43</span>
-<span class='line-number'>44</span>
-<span class='line-number'>45</span>
-</pre></td><td class='code'><pre><code class='swift'><span class='line'><span class="c1">// MARK: - Init</span>
-</span><span class='line'>
-</span><span class='line'><span class="k">let</span> <span class="nl">userDefaults</span><span class="p">:</span> <span class="bp">NSUserDefaults</span>
-</span><span class='line'><span class="k">init</span><span class="p">(</span><span class="nl">userDefaults</span><span class="p">:</span> <span class="bp">NSUserDefaults</span><span class="p">)</span> <span class="p">{</span>
-</span><span class='line'>    <span class="nb">self</span><span class="p">.</span><span class="n">userDefaults</span> <span class="o">=</span> <span class="n">userDefaults</span>
-</span><span class='line'><span class="p">}</span>
-</span><span class='line'>
-</span><span class='line'><span class="c1">// MARK: - Restoration</span>
-</span><span class='line'>
-</span><span class='line'><span class="n">private</span> <span class="k">static</span> <span class="k">let</span> <span class="n">userSessionKey</span> <span class="o">=</span> <span class="s">&quot;your.app.bundle.id.userSession&quot;</span>
-</span><span class='line'><span class="n">private</span> <span class="k">var</span> <span class="nl">userSessionIdentifier</span><span class="p">:</span> <span class="n">String</span><span class="o">?</span> <span class="p">{</span>
-</span><span class='line'>    <span class="kr">get</span> <span class="p">{</span>
-</span><span class='line'>        <span class="k">return</span> <span class="n">userDefaults</span><span class="p">.</span><span class="n">objectForKey</span><span class="p">(</span><span class="n">UserSessionController</span><span class="p">.</span><span class="n">userSessionKey</span><span class="p">)</span> <span class="kt">as</span><span class="o">?</span> <span class="n">String</span>
-</span><span class='line'>    <span class="p">}</span>
-</span><span class='line'>    <span class="kr">set</span> <span class="p">{</span>
-</span><span class='line'>        <span class="n">userDefaults</span><span class="p">.</span><span class="n">setObject</span><span class="p">(</span><span class="n">newValue</span><span class="p">,</span> <span class="nl">forKey</span><span class="p">:</span> <span class="n">UserSessionController</span><span class="p">.</span><span class="n">userSessionKey</span><span class="p">)</span>
-</span><span class='line'>        <span class="n">userDefaults</span><span class="p">.</span><span class="n">synchronize</span><span class="p">()</span>
-</span><span class='line'>    <span class="p">}</span>
-</span><span class='line'><span class="p">}</span>
-</span><span class='line'>
-</span><span class='line'><span class="k">func</span> <span class="n">restoreUserSession</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">UserSession</span><span class="o">?</span> <span class="p">{</span>
-</span><span class='line'>    <span class="n">assert</span><span class="p">(</span><span class="n">userSession</span> <span class="o">==</span> <span class="nb">nil</span><span class="p">,</span> <span class="s">&quot;It is illegal restore session while &quot;</span><span class="p">)</span>
-</span><span class='line'>
-</span><span class='line'>    <span class="k">if</span> <span class="k">let</span> <span class="n">identifier</span> <span class="o">=</span> <span class="n">userSessionIdentifier</span><span class="p">,</span> <span class="k">let</span> <span class="n">session</span> <span class="o">=</span> <span class="n">UserSession</span><span class="p">(</span><span class="nl">restorationIdentifier</span><span class="p">:</span> <span class="n">identifier</span><span class="p">)</span> <span class="p">{</span>
-</span><span class='line'>        <span class="nb">self</span><span class="p">.</span><span class="n">userSession</span> <span class="o">=</span> <span class="n">session</span>
-</span><span class='line'>        <span class="k">return</span> <span class="n">session</span>
-</span><span class='line'>    <span class="p">}</span>
-</span><span class='line'>
-</span><span class='line'>    <span class="k">return</span> <span class="nb">nil</span>
-</span><span class='line'><span class="p">}</span>
-</span><span class='line'>
-</span><span class='line'><span class="k">var</span> <span class="nl">canRestoreUserSession</span><span class="p">:</span> <span class="n">Bool</span> <span class="p">{</span>
-</span><span class='line'>    <span class="k">return</span> <span class="n">userSessionIdentifier</span> <span class="o">!=</span> <span class="nb">nil</span>
-</span><span class='line'><span class="p">}</span>
-</span><span class='line'>
-</span><span class='line'><span class="c1">// MARK: - UserSession</span>
-</span><span class='line'>
-</span><span class='line'><span class="n">private</span><span class="p">(</span><span class="kr">set</span><span class="p">)</span> <span class="k">var</span> <span class="nl">userSession</span><span class="p">:</span> <span class="n">UserSession</span><span class="o">?</span> <span class="p">{</span>
-</span><span class='line'>    <span class="kr">didSet</span> <span class="p">{</span>
-</span><span class='line'>        <span class="n">oldValue</span><span class="o">?</span><span class="p">.</span><span class="n">close</span><span class="p">()</span>
-</span><span class='line'>        <span class="n">userSession</span><span class="o">?</span><span class="p">.</span><span class="n">open</span><span class="p">()</span>
-</span><span class='line'>
-</span><span class='line'>        <span class="n">userSessionIdentifier</span> <span class="o">=</span> <span class="n">userSession</span><span class="o">?</span><span class="p">.</span><span class="n">identifier</span>
-</span><span class='line'>    <span class="p">}</span>
-</span><span class='line'><span class="p">}</span>
-</span></code></pre></td></tr></table></div></figure>
-
-
-<p>Also we need to add initialization of &lsquo;UserSessionController&rsquo; into the root of the app:</p>
-
-<figure class='code'><figcaption><span>AppDelegate.swift  </span></figcaption>
-<div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
-<span class='line-number'>2</span>
-<span class='line-number'>3</span>
-<span class='line-number'>4</span>
-<span class='line-number'>5</span>
-<span class='line-number'>6</span>
-<span class='line-number'>7</span>
-<span class='line-number'>8</span>
-<span class='line-number'>9</span>
-<span class='line-number'>10</span>
-<span class='line-number'>11</span>
-<span class='line-number'>12</span>
-<span class='line-number'>13</span>
-<span class='line-number'>14</span>
-<span class='line-number'>15</span>
-<span class='line-number'>16</span>
-</pre></td><td class='code'><pre><code class='swift'><span class='line'><span class="p">@</span><span class="n">UIApplicationMain</span>
-</span><span class='line'><span class="k">class</span> <span class="nl">AppDelegate</span><span class="p">:</span> <span class="bp">UIResponder</span><span class="p">,</span> <span class="bp">UIApplicationDelegate</span> <span class="p">{</span>
-</span><span class='line'>
-</span><span class='line'>    <span class="k">var</span> <span class="nl">window</span><span class="p">:</span> <span class="bp">UIWindow</span><span class="o">?</span>
-</span><span class='line'>    <span class="k">let</span> <span class="n">userSessionController</span> <span class="o">=</span> <span class="n">UserSessionController</span><span class="p">(</span><span class="nl">userDefaults</span><span class="p">:</span> <span class="bp">NSUserDefaults</span><span class="p">.</span><span class="n">standardUserDefaults</span><span class="p">())</span>
-</span><span class='line'>
-</span><span class='line'>    <span class="k">func</span> <span class="n">application</span><span class="p">(</span><span class="nl">application</span><span class="p">:</span> <span class="bp">UIApplication</span><span class="p">,</span> <span class="n">didFinishLaunchingWithOptions</span> <span class="nl">launchOptions</span><span class="p">:</span> <span class="p">[</span><span class="nl">NSObject</span><span class="p">:</span> <span class="n">AnyObject</span><span class="p">]</span><span class="o">?</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">Bool</span> <span class="p">{</span>
-</span><span class='line'>        <span class="k">if</span> <span class="n">userSessionController</span><span class="p">.</span><span class="n">canRestoreUserSession</span> <span class="p">{</span>
-</span><span class='line'>            <span class="c1">// lets restore it</span>
-</span><span class='line'>        <span class="p">}</span>  <span class="k">else</span> <span class="p">{</span>
-</span><span class='line'>            <span class="c1">// we need to show login</span>
-</span><span class='line'>        <span class="p">}</span>
-</span><span class='line'>
-</span><span class='line'>        <span class="k">return</span> <span class="nb">true</span>
-</span><span class='line'>    <span class="p">}</span>
-</span><span class='line'><span class="p">}</span>
-</span></code></pre></td></tr></table></div></figure>
-
-
-<h4>Extras</h4>
-
-<p>Ok it seems that we&rsquo;re done with basic implementation. Is there anything useful we can add out of the box? User&rsquo;s data management convenience! By a simple path utility added to the session we can easily distinguish any user&rsquo;s files physically, so you no longer have to care about possible collisions.</p>
-
-<p>Briefly our <code>Documents</code> and &lsquo;Caches&rsquo; path will be dependand on <code>UserSession.identifier</code>:</p>
-
-<figure class='code'><figcaption><span>UserSessionPathBuilder.swift </span></figcaption>
-<div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
-<span class='line-number'>2</span>
-<span class='line-number'>3</span>
-<span class='line-number'>4</span>
-<span class='line-number'>5</span>
-<span class='line-number'>6</span>
-<span class='line-number'>7</span>
-<span class='line-number'>8</span>
-<span class='line-number'>9</span>
-<span class='line-number'>10</span>
-<span class='line-number'>11</span>
-<span class='line-number'>12</span>
-<span class='line-number'>13</span>
-<span class='line-number'>14</span>
-<span class='line-number'>15</span>
-<span class='line-number'>16</span>
-<span class='line-number'>17</span>
-<span class='line-number'>18</span>
-<span class='line-number'>19</span>
-<span class='line-number'>20</span>
-<span class='line-number'>21</span>
-<span class='line-number'>22</span>
-</pre></td><td class='code'><pre><code class='swift'><span class='line'><span class="k">class</span> <span class="n">UserSessionPathBuilder</span> <span class="p">{</span>
-</span><span class='line'>
-</span><span class='line'>    <span class="n">private</span> <span class="k">let</span> <span class="nl">identifier</span><span class="p">:</span> <span class="n">String</span>
-</span><span class='line'>    <span class="k">init</span><span class="p">(</span><span class="nl">userSession</span><span class="p">:</span> <span class="n">UserSession</span><span class="p">)</span> <span class="p">{</span>
-</span><span class='line'>        <span class="n">identifier</span> <span class="o">=</span> <span class="n">userSession</span><span class="p">.</span><span class="n">identifier</span>
-</span><span class='line'>    <span class="p">}</span>
-</span><span class='line'>
-</span><span class='line'>    <span class="n">private</span> <span class="k">func</span> <span class="n">pathForDirectory</span><span class="p">(</span><span class="nl">directory</span><span class="p">:</span> <span class="n">NSSearchPathDirectory</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="n">String</span> <span class="p">{</span>
-</span><span class='line'>        <span class="k">let</span> <span class="n">directory</span> <span class="o">=</span> <span class="n">NSSearchPathForDirectoriesInDomains</span><span class="p">(</span><span class="n">directory</span><span class="p">,</span> <span class="p">.</span><span class="n">UserDomainMask</span><span class="p">,</span> <span class="nb">true</span><span class="p">).</span><span class="n">first</span> <span class="kt">as</span><span class="o">!</span> <span class="n">String</span>
-</span><span class='line'>        <span class="k">return</span> <span class="n">directory</span><span class="p">.</span><span class="n">stringByAppendingPathComponent</span><span class="p">(</span><span class="s">&quot;user_session&quot;</span><span class="p">)</span>
-</span><span class='line'>    <span class="p">}</span>
-</span><span class='line'>
-</span><span class='line'>    <span class="c1">// ~/Documents/user_session/identifier/</span>
-</span><span class='line'>    <span class="k">func</span> <span class="n">documentDirectory</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">String</span> <span class="p">{</span>
-</span><span class='line'>        <span class="k">return</span> <span class="n">pathForDirectory</span><span class="p">(.</span><span class="n">DocumentDirectory</span><span class="p">).</span><span class="n">stringByAppendingPathComponent</span><span class="p">(</span><span class="n">identifier</span><span class="p">)</span>
-</span><span class='line'>    <span class="p">}</span>
-</span><span class='line'>
-</span><span class='line'>    <span class="c1">// ~/Library/Caches/user_session/identifier/</span>
-</span><span class='line'>    <span class="k">func</span> <span class="n">cachesDirectory</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="n">String</span> <span class="p">{</span>
-</span><span class='line'>        <span class="k">return</span> <span class="n">pathForDirectory</span><span class="p">(.</span><span class="n">CachesDirectory</span><span class="p">).</span><span class="n">stringByAppendingPathComponent</span><span class="p">(</span><span class="n">identifier</span><span class="p">)</span>
-</span><span class='line'>    <span class="p">}</span>
-</span><span class='line'><span class="p">}</span>
-</span></code></pre></td></tr></table></div></figure>
-
-
-<p>Adding this to the <code>UserSession</code>:</p>
-
-<figure class='code'><figcaption><span>UserSession.swift </span></figcaption>
-<div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
-<span class='line-number'>2</span>
-<span class='line-number'>3</span>
-</pre></td><td class='code'><pre><code class='swift'><span class='line'><span class="n">lazy</span> <span class="n">private</span><span class="p">(</span><span class="kr">set</span><span class="p">)</span> <span class="k">var</span> <span class="nl">pathBuilder</span><span class="p">:</span> <span class="n">UserSessionPathBuilder</span> <span class="o">=</span> <span class="p">{</span> <span class="p">[</span><span class="kr">unowned</span> <span class="nb">self</span><span class="p">]</span> <span class="k">in</span>
-</span><span class='line'>    <span class="k">return</span> <span class="n">UserSessionPathBuilder</span><span class="p">(</span><span class="nl">userSession</span><span class="p">:</span> <span class="nb">self</span><span class="p">)</span>
-</span><span class='line'><span class="p">}()</span>
-</span></code></pre></td></tr></table></div></figure>
-
-
-<p>Now when you&rsquo;re going to setup CoreData stack there is a great utility for &ldquo;path consulting&rdquo;. For sure, final desicion of where to store any user&rsquo;s data is up to the implementation but existence of such path utility pushes developer to do it <code>right</code> ;)</p>
-
-<h3>Summary</h3>
-
-<p><code>UserSession</code> is a great %your_app_name% citizen:</p>
-
-<ul>
-<li>amazing starting point to stop using <a href="https://en.wikipedia.org/wiki/Singleton_pattern">sharedManagers</a> and take control over of your services!</li>
-<li>gives you entry point to perform any neccessary logout cleanup</li>
-<li>helps to store your data more organized</li>
-<li>can indicates about invalidated auth tokens by updating <code>state</code> value</li>
-<li>abstraction that I&rsquo;d like to know about few years earlier</li>
-</ul>
-
-
-<p>Check out <strong><a href="https://github.com/dimazen/UserSessionSample">sample source code</a></strong> on the github!</p>
-
-<p><strong>Special thanks for help to <a href="https://github.com/AlexDenisov">Alex Denisov</a> and <a href="https://github.com/PaulTaykalo">Paul Taykalo</a>!</strong></p>
-</div>
-  
-  
-
-
-    </article>
-  
-  
-    <article>
-      
-  <header>
-    
-      <h1 class="entry-title"><a href="/blog/2014/12/note-about-filenames-and-coredata/">Note about filenames and CoreData</a></h1>
-    
-    
-      <p class="meta">
-        
-
-
-
-
-<time class='entry-date' datetime='2014-12-17T00:22:00+02:00'><span class='date'><span class='date-month'>Dec</span> <span class='date-day'>17</span><span class='date-suffix'>th</span>, <span class='date-year'>2014</span></span> <span class='time'>12:22 am</span></time>
-        
-        
-      </p>
-    
-  </header>
-
-
-  <div class="entry-content"><h3>BLOB and the database</h3>
-
-<p>Today&rsquo;s <em>note</em> I&rsquo;d like to dedicate the topic of storing files with CoreData.
-Most of the databases available for iOS allow us to specify fields of <a href="http://en.wikipedia.org/wiki/Binary_large_object">BLOBs</a> type.
-As all of You know it is not recommended to store within database itself due to query performance. For real numbers check out <a href="https://www.sqlite.org/intern-v-extern-blob.html">Internal Versus External BLOBs in SQLite</a> article.
-When it comes to CoreData - BLOBs available as well. CoreData has extra options for attribute description and of them is <em>Store in External Record File</em>.</p>
-
-<blockquote><p>For full set of supported persisten store features check <a href="https://developer.apple.com/library/ios/documentation/Cocoa/Conceptual/CoreData/Articles/cdPersistentStores.html">CoreData Programming Guide</a>.</p></blockquote>
-
-<p>By checking this feature we say &ldquo;Ok, CoreData, I&rsquo;d like to keep those BLOBs in a separate file&rdquo;. Starting from this point all required bookkeeping will be done automatically for You and no changes to code should be applied! Files stored either internally or externally due to Persistent Store logic without any effort.
-Unfortunately, sometime we do need to have some access to those files due number of reasons. And obviously framework doesn&rsquo;t allow us to do so via public API. Ok, what next? We need to implement the file management on our own.</p>
-
-<h3>The filename</h3>
-
-<p>It means to implement save, delete and so on behind the scene. There are few ways to do so:</p>
-
-<ul>
-<li>Mimic <em>Store in External Record File</em> option and perform saves and deletes at appropriate moments within <a href="https://developer.apple.com/library/mac/documentation/Cocoa/Reference/CoreDataFramework/Classes/NSManagedObject_Class/">NSManagedObject</a>. Active model.</li>
-<li>Make our model passive and store only related attributes. Files management performed outside of the object.</li>
-</ul>
-
-
-<p>For both cases we need to have at least filename. And here we come to <strong>the main point of this article</strong>: filename should be unique, readonly, not related to the primary key or any attribute that handled externally. With no exceptions. Some explanation of every item:</p>
-
-<ul>
-<li><strong>Unique</strong> - to prevent possible conflicts on the disk level. It simplifies management of the files.</li>
-<li><strong>Readonly</strong> - Imagine next scheme of database <code>Post</code> <-> <code>Attachment</code>. At the moment of post editing user can add and delete attachments with no limits. <code>readwrite</code> allow to reuse the same Attachment object and some of the developers will accept this approach, while <code>readonly</code> forces to delete previous object and create a new one from scratch. Second approach less error-prone, since every file linked with a separate object, no way to corrupt data.</li>
-<li><strong>Not related to the primary key</strong> - in the beginning I was planning to reuse <code>objectID</code> as it is already unique. However, <code>NSManagedObject.objectID</code>s before save and after are not equal (see <a href="https://developer.apple.com/library/ios/documentation/Cocoa/Reference/CoreDataFramework/Classes/NSManagedObjectID_Class/index.html#//apple_ref/occ/instp/NSManagedObjectID/temporaryID">temporaryID</a>) and we need to handle that change. Extra complexity, agree? So I decided to use my custom PK - it won&rsquo;t be changed at all. The issue I faced with this approach is quite rare but worth to mention it here.
-In a single moment of time I had next set of objects:</li>
-</ul>
-
-
-<p><img class="center" src="/images/note_about_filenames/contexts.png"></p>
-
-<p>As You can see the same attachment presented in two <code>NSManagedObjectContext</code>s.
-How that happened:</p>
-
-<ul>
-<li><code>Attachment</code> was fetched on both contexts</li>
-<li>Main context deletes <code>Attachment</code>, <code>save:</code> performed. Changes propagated to background context via notification but no save executed</li>
-<li>Later the same object inserted into main thread by import from network</li>
-<li>At some point <code>save:</code> received by background context</li>
-<li><code>-[NSManagedObject prepareForDeletion]</code> invoked on already deleted <code>Attachment</code> from background context</li>
-<li>Since both deleted and inserted <code>Attachment</code>s have the same filename - file of inserted <code>Attachment</code> removed by deleted.</li>
-</ul>
-
-
-<p>Weird, hah?</p>
-
-<h2>Some code</h2>
-
-<p>All You need is to declare managed object class as:</p>
-
-<figure class='code'><div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
-<span class='line-number'>2</span>
-<span class='line-number'>3</span>
-<span class='line-number'>4</span>
-<span class='line-number'>5</span>
-<span class='line-number'>6</span>
-<span class='line-number'>7</span>
-<span class='line-number'>8</span>
-</pre></td><td class='code'><pre><code class='objc'><span class='line'><span class="k">@interface</span> <span class="nc">Attachment</span> : <span class="bp">NSManagedObject</span>
-</span><span class='line'>
-</span><span class='line'><span class="c1">// readonly for public use</span>
-</span><span class='line'><span class="k">@property</span> <span class="p">(</span><span class="k">nonatomic</span><span class="p">,</span> <span class="k">strong</span><span class="p">,</span> <span class="k">readonly</span><span class="p">)</span> <span class="bp">NSString</span> <span class="o">*</span><span class="n">filename</span><span class="p">;</span>
-</span><span class='line'>
-</span><span class='line'><span class="c1">// other attributes</span>
-</span><span class='line'>
-</span><span class='line'><span class="k">@end</span>
-</span></code></pre></td></tr></table></div></figure>
-
-
-<p>While .m looks like that:</p>
-
-<figure class='code'><div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
-<span class='line-number'>2</span>
-<span class='line-number'>3</span>
-<span class='line-number'>4</span>
-<span class='line-number'>5</span>
-<span class='line-number'>6</span>
-<span class='line-number'>7</span>
-<span class='line-number'>8</span>
-<span class='line-number'>9</span>
-<span class='line-number'>10</span>
-<span class='line-number'>11</span>
-<span class='line-number'>12</span>
-<span class='line-number'>13</span>
-<span class='line-number'>14</span>
-<span class='line-number'>15</span>
-<span class='line-number'>16</span>
-<span class='line-number'>17</span>
-<span class='line-number'>18</span>
-<span class='line-number'>19</span>
-</pre></td><td class='code'><pre><code class='objc'><span class='line'><span class="k">@interface</span> <span class="nc">Attachment</span> <span class="p">()</span>
-</span><span class='line'>
-</span><span class='line'><span class="c1">// redeclare as readwrite for internal use</span>
-</span><span class='line'><span class="k">@property</span> <span class="p">(</span><span class="k">nonatomic</span><span class="p">,</span> <span class="k">strong</span><span class="p">)</span> <span class="bp">NSString</span> <span class="o">*</span><span class="n">filename</span><span class="p">;</span>
-</span><span class='line'>
-</span><span class='line'><span class="k">@end</span>
-</span><span class='line'>
-</span><span class='line'><span class="k">@implementation</span> <span class="nc">Attachment</span>
-</span><span class='line'>
-</span><span class='line'><span class="k">@dynamic</span> <span class="n">filename</span><span class="p">;</span>
-</span><span class='line'>
-</span><span class='line'><span class="p">-</span> <span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="nf">awakeFromInsert</span> <span class="p">{</span>
-</span><span class='line'>  <span class="p">[</span><span class="nb">super</span> <span class="n">awakeFromInsert</span><span class="p">];</span>
-</span><span class='line'>
-</span><span class='line'>  <span class="c1">// here we can assign some default values</span>
-</span><span class='line'>  <span class="nb">self</span><span class="p">.</span><span class="n">filename</span> <span class="o">=</span> <span class="p">[[</span><span class="bp">NSUUID</span> <span class="n">UUID</span><span class="p">]</span> <span class="n">UUIDString</span><span class="p">];</span>
-</span><span class='line'><span class="p">}</span>
-</span><span class='line'>
-</span><span class='line'><span class="k">@end</span>
-</span></code></pre></td></tr></table></div></figure>
-
-
-<p>Some short description of code above: public interface allow client code to read filename but not modify it. The only place of modification is insert, which is handled in <code>-awakeFromInsert</code>.</p>
-
-<h3>Summary</h3>
-
-<p>Declaring Your objects as immutable makes Your code even more simple and elegant, since there is no place for possible conflicts, rewrites and data corruption anymore. Less cases to handle - less code. Less code - less errors, easier to maintain and update.</p>
-
-<p>This is it for today, thanks for reading :)</p>
-</div>
-  
-  
-
-
-    </article>
-  
-  
-    <article>
-      
-  <header>
-    
-      <h1 class="entry-title"><a href="/blog/2014/11/story-about-libdispatch/">Story about libdispatch</a></h1>
-    
-    
-      <p class="meta">
-        
-
-
-
-
-<time class='entry-date' datetime='2014-11-30T22:00:00+02:00'><span class='date'><span class='date-month'>Nov</span> <span class='date-day'>30</span><span class='date-suffix'>th</span>, <span class='date-year'>2014</span></span> <span class='time'>10:00 pm</span></time>
-        
-        
-      </p>
-    
-  </header>
-
-
-  <div class="entry-content"><h3>Intro</h3>
-
-<p>Once upon a time I got interested in reason of why dispatch_object and ARC are compatible. It was about 2 years ago and since that moment I totally forgot about anything related to dispatch_queue and ARC.  However, about a week ago Autocomplete added <code>[queue isKindOfClass:]</code> for <code>dispatch_queue_t</code> by accident. Moreover - no errors or warning was produced!</p>
-
-<p>Thats confused me for a moment but when I went to the declaration everything start to fall into place. So this post is all about my weekend&rsquo;s evening :)</p>
-
-<h3>A little bit of history</h3>
-
-<p>Going back to 2011 Apple introduces <a href="http://en.wikipedia.org/wiki/Automatic_Reference_Counting">ARC</a> - users don&rsquo;t have to use <code>retain</code>, <code>release</code> or <code>autorelease</code> anymore, weak references available, developers happy.</p>
-
-<p>Year later with announce of iOS 6 Apple moving <code>dispatch_object</code> unders ARC as well. It means no more <code>dispatch_release</code> and <code>dispatch_retain</code>! Memory management code is not identical for ARC and non-ARC environment but everything else is the same!</p>
-
-<p>So how they did it?</p>
-
-<h3>All in declaration</h3>
-
-<p>First of all lets take a look at <code>dispatch_queue_t</code> declaration:</p>
-
-<figure class='code'><figcaption><span>queue.h </span></figcaption>
-<div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
-</pre></td><td class='code'><pre><code class='objc'><span class='line'><span class="n">DISPATCH_DECL</span><span class="p">(</span><span class="n">dispatch_queue</span><span class="p">);</span>
-</span></code></pre></td></tr></table></div></figure>
-
-
-<p>Looking at <code>DISPATCH_DECL</code> declaration we can found huge number of #if defines, which help to emit different code for every environment: C, Objective-C and C++.</p>
-
-<p>Going forward I would like to highlight part of libdispatch&rsquo;s inheritance structure: root <code>os_object</code>, which provides basic memory management functionality. Then <code>dispatch_object</code> - root for <code>libdispatch</code> and number of <em>inherited</em> objects like <code>dispatch_queue</code>, <code>dispatch_group</code> and so on. We need to understand, that under C this <em>inheritance</em> is a fake because of C-lang nature, but the overall structure should be the same for all 3 langs.</p>
-
-<h3><code>NSObject&lt;OS_dispatch_object&gt; * aka dispatch_object_t</code></h3>
-
-<p>For Objective-C if we print object&rsquo;s description in debugger the <code>OS_dispatch_queue</code> class will be revealed. Superclass - <code>OS_dispatch_object</code>. And it is totally not surprising from declaration of <code>DISPATCH_DECL</code> which is in fact a macro for <code>OS_OBJECT_DECL_SUBCLASS(name, dispatch_object)</code>:</p>
-
-<figure class='code'><figcaption><span>object.h </span></figcaption>
-<div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
-<span class='line-number'>2</span>
-<span class='line-number'>3</span>
-<span class='line-number'>4</span>
-<span class='line-number'>5</span>
-<span class='line-number'>6</span>
-<span class='line-number'>7</span>
-<span class='line-number'>8</span>
-<span class='line-number'>9</span>
-</pre></td><td class='code'><pre><code class='objc'><span class='line'><span class="cp">#if OS_OBJECT_USE_OBJC</span>
-</span><span class='line'><span class="cp">#import &lt;objc/NSObject.h&gt;</span>
-</span><span class='line'><span class="cp">#define OS_OBJECT_CLASS(name) OS_##name</span>
-</span><span class='line'><span class="cp">#define OS_OBJECT_DECL(name, ...) \</span>
-</span><span class='line'><span class="cp">     @protocol OS_OBJECT_CLASS(name) __VA_ARGS__ \</span>
-</span><span class='line'><span class="cp">     @end \</span>
-</span><span class='line'><span class="cp">     typedef NSObject&lt;OS_OBJECT_CLASS(name)&gt; *name##_t</span>
-</span><span class='line'><span class="cp">#define OS_OBJECT_DECL_SUBCLASS(name, super) \</span>
-</span><span class='line'><span class="cp">     OS_OBJECT_DECL(name, &lt;OS_OBJECT_CLASS(super)&gt;)</span>
-</span></code></pre></td></tr></table></div></figure>
-
-
-<p>As you can see any <code>dispatch_object</code>&rsquo;s subclass declared as:</p>
-
-<figure class='code'><div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
-<span class='line-number'>2</span>
-<span class='line-number'>3</span>
-<span class='line-number'>4</span>
-</pre></td><td class='code'><pre><code class='objc'><span class='line'><span class="k">@protocol</span> <span class="nc">OS_dispatch_subclass</span> <span class="o">&lt;</span><span class="n">OS_dispatch_object</span><span class="o">&gt;</span>
-</span><span class='line'><span class="k">@end</span>
-</span><span class='line'>
-</span><span class='line'><span class="k">typedef</span> <span class="bp">NSObject</span><span class="o">&lt;</span><span class="n">OS_dispatch_subclass</span><span class="o">&gt;</span> <span class="o">*</span><span class="kt">dispatch_subclass_t</span><span class="p">;</span>
-</span></code></pre></td></tr></table></div></figure>
-
-
-<p>Whereas <code>dispatch_object</code> declared as:</p>
-
-<figure class='code'><div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
-<span class='line-number'>2</span>
-<span class='line-number'>3</span>
-<span class='line-number'>4</span>
-</pre></td><td class='code'><pre><code class='objc'><span class='line'><span class="k">@protocol</span> <span class="nc">OS_dispatch_object</span>
-</span><span class='line'><span class="k">@end</span>
-</span><span class='line'>
-</span><span class='line'><span class="k">typedef</span> <span class="bp">NSObject</span><span class="o">&lt;</span><span class="n">OS_dispatch_object</span><span class="o">&gt;</span> <span class="o">*</span><span class="kt">dispatch_object_t</span><span class="p">;</span>
-</span></code></pre></td></tr></table></div></figure>
-
-
-<h3><code>@interface OS_object</code></h3>
-
-<p>So behind <code>dispatch_name_t</code> lies <code>NSObject&lt;OS_dispatch_name&gt;</code>. But debugger says about <code>OS_dispatch_name</code>, as a class not a protocol. Looks like someone is hidding the real declaration from us! Fortunately, <a href="http://www.opensource.apple.com/source/libdispatch/libdispatch-442.1.4/">libdispatch is Open Source</a> and we can find out, who those <code>OS_dispatch_object</code>s guys are. We&rsquo;re looking for some macros or declaration regarding <code>dispatch_object</code> or similar.</p>
-
-<blockquote><p>You can <a href="http://www.opensource.apple.com/tarballs/libdispatch/libdispatch-442.1.4.tar.gz">download libdispatch</a> and inspect source on your own. It contains a lot of stuff to look at! For example list of supported platforms has: macosx, iphoneos, iphoneossimulator, <strong>iphoneosnano</strong>, <strong>iphoneosnanosimulator</strong>.
-Haven&rsquo;t seen them before :)</p></blockquote>
-
-<p>After some inspection I found, that there are some macros, which define OS_dispatch_* classes. Lets open <code>dispatch_internal.h</code>. There we can find <code>DISPATCH_CLASS_DECL(queue);</code> among other stuff. Jump to definition opens <code>object_internal.h</code></p>
-
-<figure class='code'><div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
-</pre></td><td class='code'><pre><code class='objc'><span class='line'><span class="cp">#define DISPATCH_CLASS_DECL(name) DISPATCH_SUBCLASS_DECL(name, dispatch_object)</span>
-</span></code></pre></td></tr></table></div></figure>
-
-
-<p>Which in fact gets expanded into:</p>
-
-<figure class='code'><div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
-<span class='line-number'>2</span>
-<span class='line-number'>3</span>
-<span class='line-number'>4</span>
-</pre></td><td class='code'><pre><code class='objc'><span class='line'><span class="k">@interface</span> <span class="nc">OS_dispatch_queue</span> : <span class="nc">OS_dispatch_object</span> <span class="o">&lt;</span><span class="n">OS_dispatch_queue</span><span class="o">&gt;</span>
-</span><span class='line'><span class="k">@end</span>
-</span><span class='line'>
-</span><span class='line'><span class="c1">// here comes other stuff, that will be desсribed later</span>
-</span></code></pre></td></tr></table></div></figure>
-
-
-<p>So <code>dispatch_queue_t</code> simply an Obj-C class and now it is clear, why <code>libdispatch</code>&rsquo;s objects are compatible with ARC.</p>
-
-<p>Now lets try to find a little bit more about <code>OS_*</code> and <code>OS_dispatch_*</code> internals. To do so we need to take a look at corresponding declaration:</p>
-
-<figure class='code'><figcaption><span>object_private.h </span></figcaption>
-<div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
-<span class='line-number'>2</span>
-<span class='line-number'>3</span>
-<span class='line-number'>4</span>
-<span class='line-number'>5</span>
-</pre></td><td class='code'><pre><code class='objc'><span class='line'><span class="k">@interface</span> <span class="nc">OS_object</span> : <span class="bp">NSObject</span>
-</span><span class='line'><span class="p">-</span> <span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="nf">_xref_dispose</span><span class="p">;</span>
-</span><span class='line'><span class="p">-</span> <span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="nf">_dispose</span><span class="p">;</span>
-</span><span class='line'><span class="k">@end</span>
-</span><span class='line'><span class="k">typedef</span> <span class="n">OS_object</span> <span class="o">*</span><span class="kt">_os_object_t</span><span class="p">;</span>
-</span></code></pre></td></tr></table></div></figure>
-
-
-<p>Under the hood all the <code>OS_object</code> does is perform memory management handling by passing <code>retain</code>, <code>release</code> to os-object-specific retain count implementation and disposing handling. Also there is some weak-references handling, but to be honest i haven&rsquo;t dig it a lot, since it is out of topic.</p>
-
-<p>As you remember Obj-C support for <code>libdispatch</code> implemented atop of cross-platform C core. Therefore in order to utilize single memory management code they simply pass all the retain-release calls to os-specific functions like <code>_os_object_retain</code> and <code>_os_object_release</code> respectively.</p>
-
-<blockquote><p>Curious about implementation details? Check out <a href="http://opensource.apple.com/source/libdispatch/libdispatch-442.1.4/src/object.m">OS_object</a> and <a href="http://opensource.apple.com/source/libdispatch/libdispatch-442.1.4/src/object.c">memory management details</a></p></blockquote>
-
-<h3><code>@interface OS_dispatch_object</code></h3>
-
-<p>Now lets dive into <code>OS_dispatch_object</code>:</p>
-
-<figure class='code'><figcaption><span>object_internal.h </span></figcaption>
-<div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
-<span class='line-number'>2</span>
-<span class='line-number'>3</span>
-<span class='line-number'>4</span>
-<span class='line-number'>5</span>
-<span class='line-number'>6</span>
-<span class='line-number'>7</span>
-<span class='line-number'>8</span>
-<span class='line-number'>9</span>
-<span class='line-number'>10</span>
-</pre></td><td class='code'><pre><code class='objc'><span class='line'><span class="k">@interface</span> <span class="nc">OS_dispatch_object</span> : <span class="nc">OS_object</span> <span class="o">&lt;</span><span class="n">OS_dispatch_object</span><span class="o">&gt;</span>
-</span><span class='line'><span class="k">@end</span>
-</span><span class='line'>
-</span><span class='line'><span class="k">extern</span> <span class="k">struct</span> <span class="n">dispatch_object_vtable_s</span> <span class="p">{</span>
-</span><span class='line'>  <span class="c1">// will be covered later</span>
-</span><span class='line'><span class="p">}</span> <span class="n">_dispatch_object_vtable</span><span class="p">;</span>
-</span><span class='line'>
-</span><span class='line'><span class="k">struct</span> <span class="n">dispatch_object_s</span> <span class="p">{</span>
-</span><span class='line'>  <span class="c1">// will be covered later</span>
-</span><span class='line'><span class="p">};</span>
-</span></code></pre></td></tr></table></div></figure>
-
-
-<p>Things get interesting here! Besides class declaration there are 2 extra structures, which is used during allocation! But before we look at how these structures are actually used, I would like to reveal implementation of OS_dispatch_object first:</p>
-
-<figure class='code'><figcaption><span>object.m </span></figcaption>
-<div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
-<span class='line-number'>2</span>
-<span class='line-number'>3</span>
-<span class='line-number'>4</span>
-<span class='line-number'>5</span>
-<span class='line-number'>6</span>
-<span class='line-number'>7</span>
-<span class='line-number'>8</span>
-<span class='line-number'>9</span>
-<span class='line-number'>10</span>
-<span class='line-number'>11</span>
-<span class='line-number'>12</span>
-<span class='line-number'>13</span>
-<span class='line-number'>14</span>
-<span class='line-number'>15</span>
-<span class='line-number'>16</span>
-<span class='line-number'>17</span>
-<span class='line-number'>18</span>
-<span class='line-number'>19</span>
-<span class='line-number'>20</span>
-<span class='line-number'>21</span>
-<span class='line-number'>22</span>
-<span class='line-number'>23</span>
-</pre></td><td class='code'><pre><code class='objc'><span class='line'><span class="k">@implementation</span> <span class="nc">OS_dispatch_object</span>
-</span><span class='line'>
-</span><span class='line'><span class="p">-</span> <span class="p">(</span><span class="kt">id</span><span class="p">)</span><span class="nf">init</span> <span class="p">{</span>
-</span><span class='line'>  <span class="nb">self</span> <span class="o">=</span> <span class="p">[</span><span class="nb">super</span> <span class="n">init</span><span class="p">];</span>
-</span><span class='line'>  <span class="p">[</span><span class="nb">self</span> <span class="k">release</span><span class="p">];</span>
-</span><span class='line'>  <span class="nb">self</span> <span class="o">=</span> <span class="nb">nil</span><span class="p">;</span> <span class="c1">// trollface.jpg</span>
-</span><span class='line'>  <span class="k">return</span> <span class="nb">self</span><span class="p">;</span>
-</span><span class='line'><span class="p">}</span>
-</span><span class='line'>
-</span><span class='line'><span class="p">-</span> <span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="nf">_xref_dispose</span> <span class="p">{</span>
-</span><span class='line'>  <span class="n">_dispatch_xref_dispose</span><span class="p">(</span><span class="nb">self</span><span class="p">);</span>
-</span><span class='line'>  <span class="p">[</span><span class="nb">super</span> <span class="n">_xref_dispose</span><span class="p">];</span>
-</span><span class='line'><span class="p">}</span>
-</span><span class='line'>
-</span><span class='line'><span class="p">-</span> <span class="p">(</span><span class="kt">void</span><span class="p">)</span><span class="nf">_dispose</span> <span class="p">{</span>
-</span><span class='line'>  <span class="k">return</span> <span class="n">_dispatch_dispose</span><span class="p">(</span><span class="nb">self</span><span class="p">);</span> <span class="c1">// calls _os_object_dealloc()</span>
-</span><span class='line'><span class="p">}</span>
-</span><span class='line'>
-</span><span class='line'><span class="p">-</span> <span class="p">(</span><span class="bp">NSString</span> <span class="o">*</span><span class="p">)</span><span class="nf">debugDescription</span> <span class="p">{</span>
-</span><span class='line'>  <span class="c1">// nothing interesting for now</span>
-</span><span class='line'><span class="p">}</span>
-</span><span class='line'>
-</span><span class='line'><span class="k">@end</span>
-</span></code></pre></td></tr></table></div></figure>
-
-
-<p>As you can see main purpose of this class is to perform some extra cleanup during disposing. Also <code>-init</code> implemented in such a funny way because of all allocation and initialization done in corresponding C-functions, like <code>dispatch_queue_create</code>.</p>
-
-<h3>Allocation and Init</h3>
-
-<p>Briefly reader should be aware of two separate versions of alloc-code which are separated by #define checks: C version with <code>calloc</code> and the one we&rsquo;re going to review in a moment - Obj-C.</p>
-
-<p>Lets jump to one of the well-known functions - <code>dispatch_queue_create</code>:</p>
-
-<blockquote><p>I deliberately simplifying and inlining alloc code since we&rsquo;re interested only in how Obj-C compatibility implemented.</p></blockquote>
-
-<figure class='code'><div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
-<span class='line-number'>2</span>
-<span class='line-number'>3</span>
-<span class='line-number'>4</span>
-<span class='line-number'>5</span>
-<span class='line-number'>6</span>
-<span class='line-number'>7</span>
-<span class='line-number'>8</span>
-</pre></td><td class='code'><pre><code class='objc'><span class='line'><span class="kt">dispatch_queue_t</span> <span class="nf">dispatch_queue_create</span><span class="p">(</span><span class="k">const</span> <span class="kt">char</span> <span class="o">*</span><span class="n">label</span><span class="p">,</span> <span class="kt">dispatch_queue_attr_t</span> <span class="n">attr</span><span class="p">)</span>
-</span><span class='line'><span class="p">{</span>
-</span><span class='line'>  <span class="kt">dispatch_queue_t</span> <span class="n">dq</span> <span class="o">=</span> <span class="n">_dispatch_alloc</span><span class="p">(</span><span class="o">&amp;</span><span class="n">_dispatch_queue_vtable</span><span class="p">,</span> <span class="k">sizeof</span><span class="p">(</span><span class="k">struct</span> <span class="n">dispatch_queue_s</span><span class="p">));</span>
-</span><span class='line'>
-</span><span class='line'>  <span class="c1">// ...</span>
-</span><span class='line'>
-</span><span class='line'>  <span class="k">return</span> <span class="n">dq</span><span class="p">;</span>
-</span><span class='line'><span class="p">}</span>
-</span></code></pre></td></tr></table></div></figure>
-
-
-
-
-<figure class='code'><div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
-<span class='line-number'>2</span>
-<span class='line-number'>3</span>
-<span class='line-number'>4</span>
-<span class='line-number'>5</span>
-<span class='line-number'>6</span>
-<span class='line-number'>7</span>
-<span class='line-number'>8</span>
-<span class='line-number'>9</span>
-<span class='line-number'>10</span>
-<span class='line-number'>11</span>
-<span class='line-number'>12</span>
-</pre></td><td class='code'><pre><code class='objc'><span class='line'><span class="kt">void</span> <span class="o">*</span><span class="nf">_dispatch_alloc</span><span class="p">(</span><span class="k">const</span> <span class="kt">void</span> <span class="o">*</span><span class="n">vtable</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">size</span><span class="p">)</span>
-</span><span class='line'><span class="p">{</span>
-</span><span class='line'>  <span class="k">return</span> <span class="n">_os_objc_alloc</span><span class="p">(</span><span class="n">cls</span><span class="p">,</span> <span class="n">size</span><span class="p">);</span>
-</span><span class='line'><span class="p">}</span>
-</span><span class='line'>
-</span><span class='line'><span class="kt">id</span> <span class="nf">_os_objc_alloc</span><span class="p">(</span><span class="kt">Class</span> <span class="n">cls</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">size</span><span class="p">)</span>
-</span><span class='line'><span class="p">{</span>
-</span><span class='line'>  <span class="kt">id</span> <span class="n">obj</span><span class="p">;</span>
-</span><span class='line'>  <span class="n">size</span> <span class="o">-=</span> <span class="k">sizeof</span><span class="p">(((</span><span class="k">struct</span> <span class="n">_os_object_s</span> <span class="o">*</span><span class="p">)</span><span class="nb">NULL</span><span class="p">)</span><span class="o">-&gt;</span><span class="n">os_obj_isa</span><span class="p">);</span>
-</span><span class='line'>  <span class="n">obj</span> <span class="o">=</span> <span class="n">class_createInstance</span><span class="p">(</span><span class="n">cls</span><span class="p">,</span> <span class="n">size</span><span class="p">);</span>
-</span><span class='line'>  <span class="k">return</span> <span class="n">obj</span><span class="p">;</span>
-</span><span class='line'><span class="p">}</span>
-</span></code></pre></td></tr></table></div></figure>
-
-
-<p>For clarity and simplicity of understanding lets inline allocation:</p>
-
-<figure class='code'><div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
-<span class='line-number'>2</span>
-<span class='line-number'>3</span>
-<span class='line-number'>4</span>
-<span class='line-number'>5</span>
-<span class='line-number'>6</span>
-<span class='line-number'>7</span>
-<span class='line-number'>8</span>
-<span class='line-number'>9</span>
-<span class='line-number'>10</span>
-</pre></td><td class='code'><pre><code class='objc'><span class='line'><span class="kt">dispatch_queue_t</span> <span class="nf">dispatch_queue_create</span><span class="p">(</span><span class="k">const</span> <span class="kt">char</span> <span class="o">*</span><span class="n">label</span><span class="p">,</span> <span class="kt">dispatch_queue_attr_t</span> <span class="n">attr</span><span class="p">)</span>
-</span><span class='line'><span class="p">{</span>
-</span><span class='line'>  <span class="kt">size_t</span> <span class="n">isa_size</span> <span class="o">=</span> <span class="k">sizeof</span><span class="p">(((</span><span class="k">struct</span> <span class="n">_os_object_s</span> <span class="o">*</span><span class="p">)</span><span class="nb">NULL</span><span class="p">)</span><span class="o">-&gt;</span><span class="n">os_obj_isa</span><span class="p">);</span>
-</span><span class='line'>  <span class="kt">size_t</span> <span class="n">extra_size</span> <span class="o">=</span> <span class="k">sizeof</span><span class="p">(</span><span class="k">struct</span> <span class="n">dispatch_queue_s</span><span class="p">)</span> <span class="o">-</span> <span class="n">isa_size</span><span class="p">;</span>
-</span><span class='line'>  <span class="kt">dispatch_queue_t</span> <span class="n">dq</span> <span class="o">=</span> <span class="n">class_createInstance</span><span class="p">(</span><span class="o">&amp;</span><span class="n">_dispatch_queue_vtable</span><span class="p">,</span> <span class="n">extra_size</span><span class="p">);</span>
-</span><span class='line'>
-</span><span class='line'>  <span class="c1">// ...</span>
-</span><span class='line'>
-</span><span class='line'>  <span class="k">return</span> <span class="n">dq</span><span class="p">;</span>
-</span><span class='line'><span class="p">}</span>
-</span></code></pre></td></tr></table></div></figure>
-
-
-<p>It is time to reveal meaning of &lsquo;dispatch_object_vtable_s&rsquo;. To be honest I was confused for a minute when opened this function for the first time. I hope you remember <code>dispatch_object_vtable_s</code> and <code>dispatch_object_s</code>. But before line-by-line description I&rsquo;d like to show you, how &lsquo;dispatch_data_t&rsquo; gets allocated:</p>
-
-<figure class='code'><div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
-<span class='line-number'>2</span>
-<span class='line-number'>3</span>
-<span class='line-number'>4</span>
-<span class='line-number'>5</span>
-<span class='line-number'>6</span>
-<span class='line-number'>7</span>
-</pre></td><td class='code'><pre><code class='objc'><span class='line'><span class="kt">dispatch_data_t</span> <span class="nf">_dispatch_data_alloc</span><span class="p">(</span><span class="kt">size_t</span> <span class="n">n</span><span class="p">,</span> <span class="kt">size_t</span> <span class="n">extra</span><span class="p">)</span>
-</span><span class='line'><span class="p">{</span>
-</span><span class='line'>  <span class="kt">size_t</span> <span class="n">extra_size</span> <span class="o">=</span> <span class="cm">/* some size computation */</span>
-</span><span class='line'>  <span class="kt">dispatch_queue_t</span> <span class="n">dq</span> <span class="o">=</span> <span class="n">class_createInstance</span><span class="p">((</span><span class="kt">Class</span><span class="p">)</span><span class="o">&amp;</span><span class="n">OBJC_CLASS_</span><span class="err">$</span><span class="n">_OS_dispatch_data</span><span class="p">,</span> <span class="n">extra_size</span><span class="p">);</span>
-</span><span class='line'>
-</span><span class='line'>  <span class="k">return</span> <span class="n">data</span><span class="p">;</span>
-</span><span class='line'><span class="p">}</span>
-</span></code></pre></td></tr></table></div></figure>
-
-
-<p>This code should be much more verbose. Useful for us here is the explanation of the meaning of <code>&amp;_dispatch_queue_vtable</code>.
-Now it is time to expand already mentioned <code>dispatch_object_vtable_s</code> and <code>dispatch_object_s</code>:</p>
-
-<figure class='code'><figcaption><span>object_internal.h </span></figcaption>
-<div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
-<span class='line-number'>2</span>
-<span class='line-number'>3</span>
-<span class='line-number'>4</span>
-<span class='line-number'>5</span>
-<span class='line-number'>6</span>
-<span class='line-number'>7</span>
-<span class='line-number'>8</span>
-<span class='line-number'>9</span>
-<span class='line-number'>10</span>
-<span class='line-number'>11</span>
-<span class='line-number'>12</span>
-<span class='line-number'>13</span>
-<span class='line-number'>14</span>
-<span class='line-number'>15</span>
-<span class='line-number'>16</span>
-<span class='line-number'>17</span>
-<span class='line-number'>18</span>
-<span class='line-number'>19</span>
-<span class='line-number'>20</span>
-<span class='line-number'>21</span>
-<span class='line-number'>22</span>
-<span class='line-number'>23</span>
-<span class='line-number'>24</span>
-</pre></td><td class='code'><pre><code class='objc'><span class='line'><span class="k">struct</span> <span class="n">dispatch_object_s</span><span class="p">;</span>
-</span><span class='line'>
-</span><span class='line'><span class="k">extern</span> <span class="k">struct</span> <span class="n">dispatch_object_vtable_s</span> <span class="p">{</span>
-</span><span class='line'>  <span class="c1">// Apple: Must match size of compiler-generated OBJC_CLASS structure rdar://10640168</span>
-</span><span class='line'>  <span class="kt">void</span> <span class="o">*</span><span class="kt">_os_obj_objc_class_t</span><span class="p">[</span><span class="mi">5</span><span class="p">];</span>
-</span><span class='line'>
-</span><span class='line'>  <span class="kt">unsigned</span> <span class="kt">long</span> <span class="k">const</span> <span class="n">do_type</span><span class="p">;</span>
-</span><span class='line'>  <span class="k">const</span> <span class="kt">char</span> <span class="o">*</span><span class="k">const</span> <span class="n">do_kind</span><span class="p">;</span>
-</span><span class='line'>  <span class="kt">size_t</span> <span class="p">(</span><span class="o">*</span><span class="k">const</span> <span class="n">do_debug</span><span class="p">)(</span><span class="k">struct</span> <span class="n">dispatch_object_s</span> <span class="o">*</span><span class="p">,</span> <span class="kt">char</span> <span class="o">*</span><span class="p">,</span> <span class="kt">size_t</span><span class="p">);</span>
-</span><span class='line'>  <span class="kt">void</span> <span class="p">(</span><span class="o">*</span><span class="k">const</span> <span class="n">do_invoke</span><span class="p">)(</span><span class="k">struct</span> <span class="n">dispatch_object_s</span> <span class="o">*</span><span class="p">);</span>
-</span><span class='line'>  <span class="kt">unsigned</span> <span class="nf">long</span> <span class="p">(</span><span class="o">*</span><span class="k">const</span> <span class="n">do_probe</span><span class="p">)(</span><span class="k">struct</span> <span class="n">dispatch_object_s</span> <span class="o">*</span><span class="p">);</span>
-</span><span class='line'>  <span class="kt">void</span> <span class="p">(</span><span class="o">*</span><span class="k">const</span> <span class="n">do_dispose</span><span class="p">)(</span><span class="k">struct</span> <span class="n">dispatch_object_s</span> <span class="o">*</span><span class="p">);</span>
-</span><span class='line'><span class="p">}</span> <span class="n">_dispatch_object_vtable</span><span class="p">;</span>
-</span><span class='line'>
-</span><span class='line'><span class="k">struct</span> <span class="n">dispatch_object_s</span> <span class="p">{</span>
-</span><span class='line'>  <span class="k">const</span> <span class="k">struct</span> <span class="n">dispatch_object_vtable_s</span> <span class="o">*</span><span class="n">do_vtable</span><span class="p">,</span>
-</span><span class='line'>  <span class="kt">int</span> <span class="k">volatile</span> <span class="n">do_ref_cnt</span><span class="p">,</span>
-</span><span class='line'>  <span class="kt">int</span> <span class="k">volatile</span> <span class="n">do_xref_cnt</span>
-</span><span class='line'>  <span class="k">struct</span> <span class="n">dispatch_object_s</span> <span class="o">*</span><span class="k">volatile</span> <span class="n">do_next</span><span class="p">;</span>
-</span><span class='line'>  <span class="k">struct</span> <span class="n">dispatch_queue_s</span> <span class="o">*</span><span class="n">do_targetq</span><span class="p">;</span>
-</span><span class='line'>  <span class="kt">void</span> <span class="o">*</span><span class="n">do_ctxt</span><span class="p">;</span>
-</span><span class='line'>  <span class="kt">void</span> <span class="o">*</span><span class="n">do_finalizer</span><span class="p">;</span>
-</span><span class='line'>  <span class="kt">unsigned</span> <span class="kt">int</span> <span class="k">volatile</span> <span class="n">do_suspend_cnt</span><span class="p">;</span>
-</span><span class='line'><span class="p">};</span>
-</span></code></pre></td></tr></table></div></figure>
-
-
-<p>As you can see from Apple&rsquo;s comment the vtable holds dispatch-specific fields as well as reserves space for Obj-C compiler-generated structure, which one is prefixed by <code>OBJC_CLASS_$_</code>. <code>dispatch_object_s</code> in turn mimics <code>NSObject</code> where <em>isa</em> pointer comes as a first field.</p>
-
-<blockquote><p><a href="https://developer.apple.com/library/ios/documentation/Cocoa/Conceptual/ObjCRuntimeGuide/Articles/ocrtHowMessagingWorks.html">When a new object is created, memory for it is allocated, and its instance variables are initialized. First among the object’s variables is a pointer to its class structure. This pointer, called isa, gives the object access to its class and, through the class, to all the classes it inherits from.</a></p></blockquote>
-
-<p>Knowing the essence of <code>dispatch_*_vtable_s</code> and <code>dispatch_*_s</code> lets go through allocation of <code>dispatch_queue_t</code> one more time:</p>
-
-<figure class='code'><div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
-<span class='line-number'>2</span>
-<span class='line-number'>3</span>
-</pre></td><td class='code'><pre><code class='objc'><span class='line'><span class="kt">size_t</span> <span class="n">isa_size</span> <span class="o">=</span> <span class="k">sizeof</span><span class="p">(((</span><span class="k">struct</span> <span class="n">_os_object_s</span> <span class="o">*</span><span class="p">)</span><span class="nb">NULL</span><span class="p">)</span><span class="o">-&gt;</span><span class="n">os_obj_isa</span><span class="p">);</span>
-</span><span class='line'><span class="kt">size_t</span> <span class="n">extra_size</span> <span class="o">=</span> <span class="k">sizeof</span><span class="p">(</span><span class="k">struct</span> <span class="n">dispatch_queue_s</span><span class="p">)</span> <span class="o">-</span> <span class="n">isa_size</span><span class="p">;</span>
-</span><span class='line'><span class="kt">dispatch_queue_t</span> <span class="n">dq</span> <span class="o">=</span> <span class="n">class_createInstance</span><span class="p">(</span><span class="o">&amp;</span><span class="n">_dispatch_queue_vtable</span><span class="p">,</span> <span class="n">extra_size</span><span class="p">);</span>
-</span></code></pre></td></tr></table></div></figure>
-
-
-<p>The best way to describe extra size computation is to compare memory layout of <code>OS_dispatch_object</code> vs <code>dispatch_object_s</code>:</p>
-
-<p><img class="center" src="/images/story_about_libdispatch/dispatch_object_layout.png"></p>
-
-<p>Since <code>OS_dispatch_object</code> doesn&rsquo;t have anything except <code>isa</code> in it the instance size will be equal to the size of that pointer. However, <code>dispatch_object_s</code> has a lot more data. Hence libdispatch needs somehow add <em>extra</em> bytes to instance. Fortunately, Obj-C runtime allow us to allocate extra bytes for Class&rsquo;s instance as a single chunk of memory via <code>class_createInstance(Class cls, size_t extraBytes)</code>.</p>
-
-<p>What it gives us? Due to how objects represented in the memory we can treat <code>OS_dispatch_object</code> as <code>dispatch_queue_s *</code>. In the end pointer&rsquo;s type is just a hint. It helps both developer and compiler to treat particular memory region as <code>Int *</code> or maybe as <code>NSObject *</code>. The only requirement here is to respect bounds of the destination memory region. Therefore <code>OS_dispatch_queue</code> allocated with appropriate size easily passed into <code>dispatch_async</code> as <code>dispatch_queue_s *</code>.</p>
-
-<h3>Alias</h3>
-
-<p>The next question is how Obj-C runtime fetch correct class metadata from &amp;dispatch<em>*</em>vtable pointer. Briefly it is done via linker aliases when <code>dispatch_queue_vtable_s</code> gets co-located with <code>OS_dispatch_queue</code> class structure.</p>
-
-<p>Lets open <code>libdispatch.xcconfig</code> on <code>OBJC_LDFLAGS</code> key:</p>
-
-<figure class='code'><div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
-</pre></td><td class='code'><pre><code class='objc'><span class='line'><span class="n">OBJC_LDFLAGS</span> <span class="o">=</span> <span class="o">-</span><span class="n">Wl</span><span class="p">,</span><span class="o">-</span><span class="n">alias_list</span><span class="p">,</span><span class="err">$</span><span class="p">(</span><span class="n">SRCROOT</span><span class="p">)</span><span class="o">/</span><span class="n">xcodeconfig</span><span class="o">/</span><span class="n">libdispatch_objc</span><span class="p">.</span><span class="n">aliases</span> <span class="cm">/* more flags here */</span>
-</span></code></pre></td></tr></table></div></figure>
-
-
-<p>The content of <code>libdispatch_objc.aliases</code> describes aliases between Obj-C class structures and vtables:</p>
-
-<figure class='code'><div class="highlight"><table><tr><td class="gutter"><pre class="line-numbers"><span class='line-number'>1</span>
-<span class='line-number'>2</span>
-<span class='line-number'>3</span>
-<span class='line-number'>4</span>
-<span class='line-number'>5</span>
-</pre></td><td class='code'><pre><code class='objc'><span class='line'><span class="n">_OBJC_CLASS_</span><span class="err">$</span><span class="n">_OS_dispatch_semaphore</span> <span class="n">__dispatch_semaphore_vtable</span>
-</span><span class='line'><span class="n">_OBJC_CLASS_</span><span class="err">$</span><span class="n">_OS_dispatch_group</span> <span class="n">__dispatch_group_vtable</span>
-</span><span class='line'><span class="n">_OBJC_CLASS_</span><span class="err">$</span><span class="n">_OS_dispatch_queue</span> <span class="n">__dispatch_queue_vtable</span>
-</span><span class='line'>
-</span><span class='line'><span class="c1">// and so on</span>
-</span></code></pre></td></tr></table></div></figure>
-
-
-<p>For more understanding take a look at how Obj-C class and vtable gets co-located:</p>
-
-<p><img class="center" src="/images/story_about_libdispatch/objc_class_layout.png"></p>
-
-<p>Linker co-locate <code>dispatch_object_vtable_s</code> and <code>OS_dispatch_object</code> at the same address within Mach-O executable. Therefore pointer to vtable gets treated by Obj-C Runtime as a <em>Class</em>.
-Unfortunately I was unable to reproduce the same behaviour in my sample app. Search on the web lists mostly Apple&rsquo;s OpenSource website. Hope someone from readers will get more lucky there.</p>
-
-<h3>Summary</h3>
-
-<p>As you may see things under the hood look more complicated than public interface declares.
-Apple engineers did really great job in order to make 3rd party developers life even easier. For sure knowledge of how <code>libdispatch</code> internal works won&rsquo;t help us in everyday development. However complex libraries done by real professionals always interesting to explore isn&rsquo;t it?</p>
-
-<p>This is it for today, thanks for reading :)</p>
-</div>
-  
-  
-
-
-    </article>
-  
-  <div class="pagination">
-    
-    <a href="/blog/archives">Blog Archives</a>
-    
-  </div>
-</div>
-<aside class="sidebar">
-  
-    
-  
-</aside>
-
-    </div>
-  </div>
-  <footer role="contentinfo"><p>
-  Copyright &copy; 2015 - Dima Zen -
-  <span class="credit">Powered by <a href="http://octopress.org">Octopress</a> | Themed with <a href="https://github.com/lucaslew/whitespace">Whitespace</a></span>
-</p>
-
-</footer>
-  
-
-<script type="text/javascript">
-      var disqus_shortname = 'dimazen';
-      
-        
-        var disqus_script = 'count.js';
-      
-    (function () {
-      var dsq = document.createElement('script'); dsq.type = 'text/javascript'; dsq.async = true;
-      dsq.src = '//' + disqus_shortname + '.disqus.com/' + disqus_script;
-      (document.getElementsByTagName('head')[0] || document.getElementsByTagName('body')[0]).appendChild(dsq);
-    }());
+  <meta name="theme-color" content="#080d19">
+  <meta name="description" content="Spacepaper is a live spiral-galaxy wallpaper for your Mac desktop.">
+  <title>Spacepaper — A galaxy for your desktop</title>
+  <link rel="canonical" href="https://dimazen.github.io/">
+  <link rel="alternate" hreflang="en" href="https://dimazen.github.io/">
+  <link rel="alternate" hreflang="cs" href="https://dimazen.github.io/cs/">
+  <link rel="alternate" hreflang="de" href="https://dimazen.github.io/de/">
+  <link rel="alternate" hreflang="es" href="https://dimazen.github.io/es/">
+  <link rel="alternate" hreflang="fr" href="https://dimazen.github.io/fr/">
+  <link rel="alternate" hreflang="it" href="https://dimazen.github.io/it/">
+  <link rel="alternate" hreflang="ja" href="https://dimazen.github.io/ja/">
+  <link rel="alternate" hreflang="ko" href="https://dimazen.github.io/ko/">
+  <link rel="alternate" hreflang="pl" href="https://dimazen.github.io/pl/">
+  <link rel="alternate" hreflang="pt-BR" href="https://dimazen.github.io/pt-BR/">
+  <link rel="alternate" hreflang="ru" href="https://dimazen.github.io/ru/">
+  <link rel="alternate" hreflang="uk" href="https://dimazen.github.io/uk/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://dimazen.github.io/zh-Hans/">
+  <link rel="alternate" hreflang="x-default" href="https://dimazen.github.io/">
+  <link rel="icon" type="image/png" href="/icon.png">
+  <style>
+    :root {
+      color-scheme: dark;
+      --text: #f7f8fc;
+      --muted: #aab4c7;
+      --line: rgba(215, 227, 255, .13);
+    }
+    * { box-sizing: border-box; }
+    :lang(ko) { word-break: keep-all; }
+    html { min-width: 320px; background: #080d19; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background: #080d19;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .hero {
+      position: relative;
+      display: grid;
+      min-height: min(850px, 100svh);
+      min-height: max(680px, min(850px, 100svh));
+      place-items: center;
+      overflow: hidden;
+      padding: 64px 24px 80px;
+      isolation: isolate;
+      background: #080d19 url("/galaxy.jpg") center 48% / cover no-repeat;
+    }
+    .hero::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      content: "";
+      background:
+        linear-gradient(180deg, rgba(5, 9, 18, .24) 0%, rgba(5, 9, 18, .04) 35%, rgba(5, 9, 18, .62) 100%),
+        linear-gradient(90deg, rgba(5, 9, 18, .48), rgba(5, 9, 18, .04) 58%, rgba(5, 9, 18, .24));
+    }
+    .hero-content {
+      width: min(100%, 620px);
+      margin-top: -1vh;
+      text-align: center;
+    }
+    .app-icon {
+      display: block;
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 22px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(3.4rem, 8vw, 5.4rem);
+      line-height: 1;
+      letter-spacing: -.075em;
+      font-weight: 650;
+    }
+    .tagline {
+      max-width: 490px;
+      margin: 20px auto 30px;
+      color: rgba(247,248,252,.9);
+      font-size: clamp(1.05rem, 2.4vw, 1.25rem);
+      line-height: 1.55;
+      letter-spacing: -.02em;
+      text-wrap: balance;
+    }
+    .download {
+      display: inline-flex;
+      min-height: 54px;
+      align-items: center;
+      justify-content: center;
+      padding: 0 22px;
+      border: 1px solid rgba(255,255,255,.65);
+      border-radius: 13px;
+      color: #10131b;
+      background: #fff;
+      box-shadow: 0 8px 30px rgba(0,0,0,.24);
+      font-size: .96rem;
+      font-weight: 650;
+      letter-spacing: -.02em;
+      text-decoration: none;
+      transition: background .18s ease, transform .18s ease;
+    }
+    .download:hover { background: #e9edf7; transform: translateY(-1px); }
+    .download:focus-visible, a:focus-visible { outline: 3px solid #c6d5ff; outline-offset: 4px; }
+    .requirements {
+      margin: 17px 0 0;
+      color: rgba(236,241,252,.68);
+      font-size: .78rem;
+      letter-spacing: .015em;
+    }
+    .features {
+      padding: clamp(72px, 9vw, 112px) 24px;
+      background:
+        radial-gradient(ellipse at 50% 0, rgba(69, 100, 158, .14), transparent 58%),
+        #080d19;
+    }
+    .features-inner { width: min(100%, 850px); margin: 0 auto; }
+    .eyebrow {
+      margin: 0 0 15px;
+      color: #91a8d1;
+      font-size: .72rem;
+      font-weight: 650;
+      letter-spacing: .16em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+    h2 {
+      margin: 0 0 42px;
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      font-weight: 550;
+      letter-spacing: -.055em;
+      text-align: center;
+      text-wrap: balance;
+    }
+    .feature-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 52px;
+      margin: 0;
+      padding: 0;
+      border-top: 1px solid var(--line);
+      list-style: none;
+    }
+    .feature-list li {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 22px 0;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .96rem;
+      line-height: 1.65;
+    }
+    .dot {
+      flex: 0 0 6px;
+      width: 6px;
+      height: 6px;
+      margin-top: .68em;
+      border-radius: 50%;
+      background: #a9c2f2;
+      box-shadow: 0 0 10px rgba(169,194,242,.5);
+    }
+    .feature-list strong { color: #f0f3fa; font-weight: 550; }
+    footer {
+      display: flex;
+      flex-wrap: wrap;
+      width: min(100% - 48px, 1050px);
+      padding: 32px 0;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin: 0 auto;
+      color: rgba(220,229,245,.48);
+      font-size: .8rem;
+    }
+    footer a { color: rgba(226,234,248,.72); text-decoration: none; }
+    footer a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 22px; }
+    .languages { display: flex; flex-wrap: wrap; flex-basis: 100%; gap: 8px 18px; }
+    .languages a[aria-current] { color: #fff; }
+    :is(.tagline, .download, h2):is(:lang(ja), :lang(ko), :lang(zh-Hans)) { letter-spacing: normal; }
+    @media (max-width: 620px) {
+      .hero {
+        min-height: max(680px, 92svh);
+        padding: 48px 22px 68px;
+        background-position: 51% center;
+      }
+      .hero::before {
+        background: linear-gradient(180deg, rgba(5,9,18,.28), rgba(5,9,18,.08) 32%, rgba(5,9,18,.72));
+      }
+      .app-icon { width: 68px; height: 68px; }
+      .tagline { max-width: 350px; }
+      .feature-list { grid-template-columns: 1fr; }
+      h2 { margin-bottom: 32px; }
+      footer {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .download { transition: none; }
+      .download:hover { transform: none; }
+    }
+  </style>
+  <script>
+const STORAGE_KEY = "spacepaper.language";
+
+function pickLanguage(saved, preferred, supported) {
+  if (supported.includes(saved)) return saved;
+  const base = (code) => code.toLowerCase().split("-")[0];
+  for (const wanted of preferred) {
+    const match =
+      supported.find((code) => code.toLowerCase() === wanted.toLowerCase()) ||
+      supported.find((code) => base(code) === base(wanted));
+    if (match) return match;
+  }
+  return "en";
+}
+
+// Someone arriving from another page of this site chose to come here.
+function shouldRedirect(path, referrer, origin) {
+  return (path === "/" || path === "/index.html") && !referrer.startsWith(origin + "/");
+}
+
+function savedLanguage() {
+  try {
+    return localStorage.getItem(STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function saveLanguage(code) {
+  try {
+    localStorage.setItem(STORAGE_KEY, code);
+  } catch {}
+}
+
+if (typeof module !== "undefined") {
+  module.exports = { pickLanguage, shouldRedirect };
+} else {
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest("[data-language]");
+    if (link) saveLanguage(link.dataset.language);
+  });
+  if (shouldRedirect(location.pathname, document.referrer, location.origin)) {
+    const supported = document.documentElement.dataset.languages.split(" ");
+    const code = pickLanguage(savedLanguage(), navigator.languages, supported);
+    if (code !== "en") location.replace(`/${code}/`);
+  }
+}
 </script>
+</head>
+<body>
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-content">
+        <img class="app-icon" src="/icon.png" width="76" height="76" alt="Spacepaper app icon">
+        <h1 id="page-title">Spacepaper</h1>
+        <p class="tagline">A living spiral galaxy, quietly turning on your Mac desktop.</p>
+        <a class="download" href="#">
+          Download
+        </a>
+        <p class="requirements">Requires macOS 26 or later · Apple Silicon</p>
+      </div>
+    </section>
 
-
-
-
-
-
-<div id="fb-root"></div>
-<script>(function(d, s, id) {
-  var js, fjs = d.getElementsByTagName(s)[0];
-  if (d.getElementById(id)) {return;}
-  js = d.createElement(s); js.id = id; js.async = true;
-  js.src = "//connect.facebook.net/en_US/all.js#appId=212934732101925&xfbml=1";
-  fjs.parentNode.insertBefore(js, fjs);
-}(document, 'script', 'facebook-jssdk'));</script>
-
-
-
-
-
-  <script type="text/javascript">
-    (function(){
-      var twitterWidgets = document.createElement('script');
-      twitterWidgets.type = 'text/javascript';
-      twitterWidgets.async = true;
-      twitterWidgets.src = '//platform.twitter.com/widgets.js';
-      document.getElementsByTagName('head')[0].appendChild(twitterWidgets);
-    })();
-  </script>
-
-
-
-
-
+    <section class="features" aria-labelledby="features-title">
+      <div class="features-inner">
+        <p class="eyebrow">Spacepaper</p>
+        <h2 id="features-title">A little more atmosphere.</h2>
+        <ul class="feature-list">
+          <li><span class="dot" aria-hidden="true"></span><span><strong>Rendered live.</strong> A real-time galaxy with a glowing core, dust lanes and twinkling stars — not a looping video.</span></li>
+          <li><span class="dot" aria-hidden="true"></span><span><strong>At home in macOS.</strong> Light and dark appearance follows your system.</span></li>
+          <li><span class="dot" aria-hidden="true"></span><span><strong>Your own view of space.</strong> Adjust star density, rotation, brightness and dimming.</span></li>
+          <li><span class="dot" aria-hidden="true"></span><span><strong>More room to explore.</strong> Works with multiple displays.</span></li>
+          <li><span class="dot" aria-hidden="true"></span><span><strong>Thoughtful by design.</strong> Pauses when covered by windows to save power.</span></li>
+          <li><span class="dot" aria-hidden="true"></span><span><strong>Easy on the battery.</strong> Shows a still frame on battery, or keeps moving if you prefer.</span></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <span>© 2026 Dima Vorona</span>
+    <div class="footer-links">
+      <a href="mailto:support@example.com">Support</a>
+      <a href="/privacy.html">Privacy Policy</a>
+    </div>
+    <nav class="languages" aria-label="Languages">
+      <a href="/" lang="en" data-language="en" aria-current="page">English</a>
+      <a href="/cs/" lang="cs" data-language="cs">Čeština</a>
+      <a href="/de/" lang="de" data-language="de">Deutsch</a>
+      <a href="/es/" lang="es" data-language="es">Español</a>
+      <a href="/fr/" lang="fr" data-language="fr">Français</a>
+      <a href="/it/" lang="it" data-language="it">Italiano</a>
+      <a href="/ja/" lang="ja" data-language="ja">日本語</a>
+      <a href="/ko/" lang="ko" data-language="ko">한국어</a>
+      <a href="/pl/" lang="pl" data-language="pl">Polski</a>
+      <a href="/pt-BR/" lang="pt-BR" data-language="pt-BR">Português (Brasil)</a>
+      <a href="/ru/" lang="ru" data-language="ru">Русский</a>
+      <a href="/uk/" lang="uk" data-language="uk">Українська</a>
+      <a href="/zh-Hans/" lang="zh-Hans" data-language="zh-Hans">简体中文</a>
+    </nav>
+  </footer>
 </body>
 </html>

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="{{@lang}}" data-languages="{{@languages}}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080a11">
+  <title>{{privacy.title}} — Spacepaper</title>
+  <link rel="canonical" href="{{@canonical}}">
+  {{@alternates}}
+  <link rel="icon" type="image/png" href="/icon.png">
+  <style>
+    * { box-sizing: border-box; }
+    :lang(ko) { word-break: keep-all; }
+    body {
+      margin: 0; min-height: 100vh; padding: 64px 24px;
+      color: #f2eff8; background: #080a11;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    main, footer { width: min(100%, 680px); margin: 0 auto; }
+    footer { margin-top: 64px; font-size: .8rem; }
+    footer a { color: #aaa0ca; text-decoration: none; }
+    footer a:hover { color: #fff; text-decoration: underline; }
+    .languages { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+    .languages a[aria-current] { color: #fff; }
+    a { color: #c4b5fd; text-underline-offset: 4px; }
+    .back { color: #aaa0ca; font-size: .9rem; text-decoration: none; }
+    h1 { margin: 54px 0 10px; font-size: clamp(2.4rem, 7vw, 3.8rem); letter-spacing: -.06em; overflow-wrap: break-word; }
+    h1:is(:lang(ja), :lang(ko), :lang(zh-Hans)) { letter-spacing: normal; }
+    .date { color: #9690a5; font-size: .9rem; }
+    p { color: #c5c0d0; font-size: 1.02rem; line-height: 1.8; }
+  </style>
+  <script>
+{{@script}}</script>
+</head>
+<body>
+  <main>
+    <a class="back" href="{{@home}}">← Spacepaper</a>
+    <h1>{{privacy.title}}</h1>
+    <p class="date">{{privacy.updated}}</p>
+    <p>{{privacy.p1}}</p>
+    <p>{{privacy.p2}}</p>
+    <p>{{privacy.p3}}</p>
+    <p>{{privacy.p4}}</p>
+  </main>
+  <footer>
+    <nav class="languages" aria-label="{{footer.languages}}">
+      {{@menu}}
+    </nav>
+  </footer>
+</body>
+</html>

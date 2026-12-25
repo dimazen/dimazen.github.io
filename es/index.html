@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="es" data-languages="en cs de es fr it ja ko pl pt-BR ru uk zh-Hans">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d19">
+  <meta name="description" content="Spacepaper es un fondo de pantalla vivo con una galaxia espiral para el escritorio de tu Mac.">
+  <title>Spacepaper — Una galaxia para tu escritorio</title>
+  <link rel="canonical" href="https://dimazen.github.io/es/">
+  <link rel="alternate" hreflang="en" href="https://dimazen.github.io/">
+  <link rel="alternate" hreflang="cs" href="https://dimazen.github.io/cs/">
+  <link rel="alternate" hreflang="de" href="https://dimazen.github.io/de/">
+  <link rel="alternate" hreflang="es" href="https://dimazen.github.io/es/">
+  <link rel="alternate" hreflang="fr" href="https://dimazen.github.io/fr/">
+  <link rel="alternate" hreflang="it" href="https://dimazen.github.io/it/">
+  <link rel="alternate" hreflang="ja" href="https://dimazen.github.io/ja/">
+  <link rel="alternate" hreflang="ko" href="https://dimazen.github.io/ko/">
+  <link rel="alternate" hreflang="pl" href="https://dimazen.github.io/pl/">
+  <link rel="alternate" hreflang="pt-BR" href="https://dimazen.github.io/pt-BR/">
+  <link rel="alternate" hreflang="ru" href="https://dimazen.github.io/ru/">
+  <link rel="alternate" hreflang="uk" href="https://dimazen.github.io/uk/">
+  <link rel="alternate" hreflang="zh-Hans" href="https://dimazen.github.io/zh-Hans/">
+  <link rel="alternate" hreflang="x-default" href="https://dimazen.github.io/">
+  <link rel="icon" type="image/png" href="/icon.png">
+  <style>
+    :root {
+      color-scheme: dark;
+      --text: #f7f8fc;
+      --muted: #aab4c7;
+      --line: rgba(215, 227, 255, .13);
+    }
+    * { box-sizing: border-box; }
+    :lang(ko) { word-break: keep-all; }
+    html { min-width: 320px; background: #080d19; }
+    body {
+      margin: 0;
+      color: var(--text);
+      background: #080d19;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .hero {
+      position: relative;
+      display: grid;
+      min-height: min(850px, 100svh);
+      min-height: max(680px, min(850px, 100svh));
+      place-items: center;
+      overflow: hidden;
+      padding: 64px 24px 80px;
+      isolation: isolate;
+      background: #080d19 url("/galaxy.jpg") center 48% / cover no-repeat;
+    }
+    .hero::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      content: "";
+      background:
+        linear-gradient(180deg, rgba(5, 9, 18, .24) 0%, rgba(5, 9, 18, .04) 35%, rgba(5, 9, 18, .62) 100%),
+        linear-gradient(90deg, rgba(5, 9, 18, .48), rgba(5, 9, 18, .04) 58%, rgba(5, 9, 18, .24));
+    }
+    .hero-content {
+      width: min(100%, 620px);
+      margin-top: -1vh;
+      text-align: center;
+    }
+    .app-icon {
+      display: block;
+      width: 76px;
+      height: 76px;
+      margin: 0 auto 22px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(3.4rem, 8vw, 5.4rem);
+      line-height: 1;
+      letter-spacing: -.075em;
+      font-weight: 650;
+    }
+    .tagline {
+      max-width: 490px;
+      margin: 20px auto 30px;
+      color: rgba(247,248,252,.9);
+      font-size: clamp(1.05rem, 2.4vw, 1.25rem);
+      line-height: 1.55;
+      letter-spacing: -.02em;
+      text-wrap: balance;
+    }
+    .download {
+      display: inline-flex;
+      min-height: 54px;
+      align-items: center;
+      justify-content: center;
+      padding: 0 22px;
+      border: 1px solid rgba(255,255,255,.65);
+      border-radius: 13px;
+      color: #10131b;
+      background: #fff;
+      box-shadow: 0 8px 30px rgba(0,0,0,.24);
+      font-size: .96rem;
+      font-weight: 650;
+      letter-spacing: -.02em;
+      text-decoration: none;
+      transition: background .18s ease, transform .18s ease;
+    }
+    .download:hover { background: #e9edf7; transform: translateY(-1px); }
+    .download:focus-visible, a:focus-visible { outline: 3px solid #c6d5ff; outline-offset: 4px; }
+    .requirements {
+      margin: 17px 0 0;
+      color: rgba(236,241,252,.68);
+      font-size: .78rem;
+      letter-spacing: .015em;
+    }
+    .features {
+      padding: clamp(72px, 9vw, 112px) 24px;
+      background:
+        radial-gradient(ellipse at 50% 0, rgba(69, 100, 158, .14), transparent 58%),
+        #080d19;
+    }
+    .features-inner { width: min(100%, 850px); margin: 0 auto; }
+    .eyebrow {
+      margin: 0 0 15px;
+      color: #91a8d1;
+      font-size: .72rem;
+      font-weight: 650;
+      letter-spacing: .16em;
+      text-align: center;
+      text-transform: uppercase;
+    }
+    h2 {
+      margin: 0 0 42px;
+      font-size: clamp(1.8rem, 4vw, 2.5rem);
+      font-weight: 550;
+      letter-spacing: -.055em;
+      text-align: center;
+      text-wrap: balance;
+    }
+    .feature-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0 52px;
+      margin: 0;
+      padding: 0;
+      border-top: 1px solid var(--line);
+      list-style: none;
+    }
+    .feature-list li {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      padding: 22px 0;
+      border-bottom: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .96rem;
+      line-height: 1.65;
+    }
+    .dot {
+      flex: 0 0 6px;
+      width: 6px;
+      height: 6px;
+      margin-top: .68em;
+      border-radius: 50%;
+      background: #a9c2f2;
+      box-shadow: 0 0 10px rgba(169,194,242,.5);
+    }
+    .feature-list strong { color: #f0f3fa; font-weight: 550; }
+    footer {
+      display: flex;
+      flex-wrap: wrap;
+      width: min(100% - 48px, 1050px);
+      padding: 32px 0;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      margin: 0 auto;
+      color: rgba(220,229,245,.48);
+      font-size: .8rem;
+    }
+    footer a { color: rgba(226,234,248,.72); text-decoration: none; }
+    footer a:hover { color: #fff; text-decoration: underline; text-underline-offset: 4px; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 22px; }
+    .languages { display: flex; flex-wrap: wrap; flex-basis: 100%; gap: 8px 18px; }
+    .languages a[aria-current] { color: #fff; }
+    :is(.tagline, .download, h2):is(:lang(ja), :lang(ko), :lang(zh-Hans)) { letter-spacing: normal; }
+    @media (max-width: 620px) {
+      .hero {
+        min-height: max(680px, 92svh);
+        padding: 48px 22px 68px;
+        background-position: 51% center;
+      }
+      .hero::before {
+        background: linear-gradient(180deg, rgba(5,9,18,.28), rgba(5,9,18,.08) 32%, rgba(5,9,18,.72));
+      }
+      .app-icon { width: 68px; height: 68px; }
+      .tagline { max-width: 350px; }
+      .feature-list { grid-template-columns: 1fr; }
+      h2 { margin-bottom: 32px; }
+      footer {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .download { transition: none; }
+      .download:hover { transform: none; }
+    }
+  </style>
+  <script>
+const STORAGE_KEY = "spacepaper.language";
+
+function pickLanguage(saved, preferred, supported) {
+  if (supported.includes(saved)) return saved;
+  const base = (code) => code.toLowerCase().split("-")[0];
+  for (const wanted of preferred) {
+    const match =
+      supported.find((code) => code.toLowerCase() === wanted.toLowerCase()) ||
+      supported.find((code) => base(code) === base(wanted));
+    if (match) return match;
+  }
+  return "en";
+}
+
+// Someone arriving from another page of this site chose to come here.
+function shouldRedirect(path, referrer, origin) {
+  return (path === "/" || path === "/index.html") && !referrer.startsWith(origin + "/");
+}
+
+function savedLanguage() {
+  try {
+    return localStorage.getItem(STORAGE_KEY);
+  } catch {
+    return null;
+  }
+}
+
+function saveLanguage(code) {
+  try {
+    localStorage.setItem(STORAGE_KEY, code);
+  } catch {}
+}
+
+if (typeof module !== "undefined") {
+  module.exports = { pickLanguage, shouldRedirect };
+} else {
+  document.addEventListener("click", (event) => {
+    const link = event.target.closest("[data-language]");
+    if (link) saveLanguage(link.dataset.language);
+  });
+  if (shouldRedirect(location.pathname, document.referrer, location.origin)) {
+    const supported = document.documentElement.dataset.languages.split(" ");
+    const code = pickLanguage(savedLanguage(), navigator.languages, supported);
+    if (code !== "en") location.replace(`/${code}/`);
+  }
+}
+</script>
+</head>
+<body>
+  <main>
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-content">
+        <img class="app-icon" src="/icon.png" width="76" height="76" alt="Icono de la app Spacepaper">
+        <h1 id="page-title">Spacepaper</h1>
+        <p class="tagline">Una galaxia espiral viva que gira en silencio en el escritorio de tu Mac.</p>
+        <a class="download" href="#">
+          Descargar
+        </a>
+        <p class="requirements">Requiere macOS 26 o posterior · Apple Silicon</p>
+      </div>
+    </section>
+
+    <section class="features" aria-labelledby="features-title">
+      <div class="features-inner">
+        <p class="eyebrow">Spacepaper</p>
+        <h2 id="features-title">Un poco más de atmósfera.</h2>
+        <ul class="feature-list">
+          <li><span class="dot" aria-hidden="true"></span><span><strong>Renderizada en vivo.</strong> Una galaxia en tiempo real con un núcleo brillante, bandas de polvo y estrellas que centellean, no un vídeo en bucle.</span></li>
+          <li><span class="dot" aria-hidden="true"></span><span><strong>Como en casa en macOS.</strong> La apariencia clara u oscura sigue la de tu sistema.</span></li>
+          <li><span class="dot" aria-hidden="true"></span><span><strong>Tu propia vista del espacio.</strong> Ajusta la densidad de estrellas, la rotación, el brillo y la atenuación.</span></li>
+          <li><span class="dot" aria-hidden="true"></span><span><strong>Más espacio por explorar.</strong> Funciona con varias pantallas.</span></li>
+          <li><span class="dot" aria-hidden="true"></span><span><strong>Pensado con cuidado.</strong> Para ahorrar energía, se detiene cuando las ventanas lo cubren.</span></li>
+          <li><span class="dot" aria-hidden="true"></span><span><strong>Cuida la batería.</strong> Con batería muestra una imagen fija, o sigue en movimiento si lo prefieres.</span></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <span>© 2026 Dima Vorona</span>
+    <div class="footer-links">
+      <a href="mailto:support@example.com">Soporte</a>
+      <a href="/es/privacy.html">Política de privacidad</a>
+    </div>
+    <nav class="languages" aria-label="Idiomas">
+      <a href="/" lang="en" data-language="en">English</a>
+      <a href="/cs/" lang="cs" data-language="cs">Čeština</a>
+      <a href="/de/" lang="de" data-language="de">Deutsch</a>
+      <a href="/es/" lang="es" data-language="es" aria-current="page">Español</a>
+      <a href="/fr/" lang="fr" data-language="fr">Français</a>
+      <a href="/it/" lang="it" data-language="it">Italiano</a>
+      <a href="/ja/" lang="ja" data-language="ja">日本語</a>
+      <a href="/ko/" lang="ko" data-language="ko">한국어</a>
+      <a href="/pl/" lang="pl" data-language="pl">Polski</a>
+      <a href="/pt-BR/" lang="pt-BR" data-language="pt-BR">Português (Brasil)</a>
+      <a href="/ru/" lang="ru" data-language="ru">Русский</a>
+      <a href="/uk/" lang="uk" data-language="uk">Українська</a>
+      <a href="/zh-Hans/" lang="zh-Hans" data-language="zh-Hans">简体中文</a>
+    </nav>
+  </footer>
+</body>
+</html>
