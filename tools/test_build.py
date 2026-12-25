@@ -91,6 +91,10 @@ class PageTests(unittest.TestCase):
     def test_download_button_is_highlighted_for_mouse_and_keyboard(self):
         self.assertIn(".download:is(:hover, :focus-visible) { background: #ffe3ad;", build.render("en", "index", self.text))
 
+    def test_highlighted_download_button_moves_down(self):
+        rule = re.search(r"\.download:is\(:hover, :focus-visible\) \{ background[^}]*\}", build.render("en", "index", self.text))[0]
+        self.assertIn("transform: translateY(1px);", rule)
+
     def test_language_script_is_inlined(self):
         script = (build.TOOLS / "language.js").read_text("utf-8")
         for page in build.PAGES:
