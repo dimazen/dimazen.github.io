@@ -88,6 +88,9 @@ class PageTests(unittest.TestCase):
         wide = html.split("@media (min-width: 1700px) {")[1].split("@media")[0]
         self.assertIn('--galaxy: url("/galaxy-wide.avif"); --galaxy-blur: url("/galaxy-wide-blur.webp");', wide)
 
+    def test_download_button_is_highlighted_for_mouse_and_keyboard(self):
+        self.assertIn(".download:is(:hover, :focus-visible) { background: #ffe3ad;", build.render("en", "index", self.text))
+
     def test_language_script_is_inlined(self):
         script = (build.TOOLS / "language.js").read_text("utf-8")
         for page in build.PAGES:

@@ -104,6 +104,7 @@
     }
     h1 {
       margin: 0;
+      color: rgba(247, 248, 252, .9);
       font-size: clamp(3.4rem, 8vw, 5.4rem);
       line-height: 1;
       letter-spacing: -.075em;
@@ -134,9 +135,9 @@
       letter-spacing: -.02em;
       text-decoration: none;
       text-shadow: none;
-      transition: background .18s ease, transform .18s ease;
+      transition: background .18s ease, border-color .18s ease, box-shadow .18s ease, transform .18s ease;
     }
-    .download:hover { background: #e9edf7; transform: translateY(-1px); }
+    .download:is(:hover, :focus-visible) { background: #ffe3ad; border-color: #ffe3ad; box-shadow: 0 8px 34px rgba(255, 205, 120, .45); transform: translateY(-1px); }
     .download:focus-visible, a:focus-visible { outline: 3px solid #c6d5ff; outline-offset: 4px; }
     .requirements {
       margin: 17px 0 0;
@@ -229,7 +230,7 @@
     }
     @media (prefers-reduced-motion: reduce) {
       .download { transition: none; }
-      .download:hover { transform: none; }
+      .download:is(:hover, :focus-visible) { transform: none; }
     }
   </style>
   <script>
