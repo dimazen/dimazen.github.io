@@ -7,8 +7,7 @@ from pathlib import Path
 
 SITE_URL = "https://dimazen.github.io"
 
-# Placeholder: replace it, then run the build again.
-SUPPORT_EMAIL = "support@example.com"
+SUPPORT_EMAIL = "spacepaperapp@gmail.com"
 # Empty until the app is in the App Store: the page then says "Coming soon" instead of linking.
 DOWNLOAD_URL = ""
 

@@ -103,11 +103,11 @@ class PageTests(unittest.TestCase):
             self.assertIn(f"<script>\n{script}</script>\n</head>", html)
             self.assertIn(f'data-languages="{" ".join(build.LANGUAGES)}"', html)
 
-    def test_placeholders(self):
+    def test_support_email_and_no_placeholders(self):
         index = build.render("en", "index", self.text)
         privacy = build.render("en", "privacy", self.text)
         for html in (index, privacy):
-            self.assertIn('href="mailto:support@example.com"', html)
+            self.assertIn('href="mailto:spacepaperapp@gmail.com"', html)
             self.assertNotIn("[SUPPORT EMAIL]", html)
             self.assertNotRegex(html, r"\{\{|\{email\}")
             self.assertNotIn('href="#"', html)
