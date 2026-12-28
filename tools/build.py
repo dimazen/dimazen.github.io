@@ -7,9 +7,10 @@ from pathlib import Path
 
 SITE_URL = "https://dimazen.github.io"
 
-# Placeholders: replace both, then run the build again.
+# Placeholder: replace it, then run the build again.
 SUPPORT_EMAIL = "support@example.com"
-DOWNLOAD_URL = "#"
+# Empty until the app is in the App Store: the page then says "Coming soon" instead of linking.
+DOWNLOAD_URL = ""
 
 LANGUAGES = {
     "en": "English",
@@ -35,6 +36,7 @@ LANGUAGE_SCRIPT = (TOOLS / "language.js").read_text("utf-8")
 # {{key}} is a text from tools/text, {{@name}} is a value made here.
 SLOT = re.compile(r"\{\{(@?[\w.]+)\}\}")
 TEXT_KEYS = {key for html in TEMPLATES.values() for key in SLOT.findall(html) if not key.startswith("@")}
+TEXT_KEYS |= {"hero.download", "hero.soon"}  # used by download()
 
 
 def page_path(code: str, page: str) -> str:
@@ -59,6 +61,12 @@ def menu(current: str, page: str) -> str:
     return "\n      ".join(links)
 
 
+def download(label: str, soon: str) -> str:
+    if not DOWNLOAD_URL:
+        return f'<span class="soon">{soon}</span>'
+    return f'<a class="download" href="{escape(DOWNLOAD_URL)}">{label}</a>'
+
+
 def render(code: str, page: str, text: dict[str, str]) -> str:
     wrong = TEXT_KEYS ^ text.keys()
     if wrong:
@@ -76,7 +84,7 @@ def render(code: str, page: str, text: dict[str, str]) -> str:
         "@home": page_path(code, "index"),
         "@privacy": page_path(code, "privacy"),
         "@mail": mail_url,
-        "@download": escape(DOWNLOAD_URL),
+        "@download": download(values["hero.download"], values["hero.soon"]),
     }
     return SLOT.sub(lambda match: values[match[1]], TEMPLATES[page])
 

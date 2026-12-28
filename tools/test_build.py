@@ -3,6 +3,7 @@ import tempfile
 import unittest
 from html.parser import HTMLParser
 from pathlib import Path
+from unittest.mock import patch
 
 import build
 
@@ -109,8 +110,19 @@ class PageTests(unittest.TestCase):
             self.assertIn('href="mailto:support@example.com"', html)
             self.assertNotIn("[SUPPORT EMAIL]", html)
             self.assertNotRegex(html, r"\{\{|\{email\}")
-        self.assertEqual(index.count('href="#"'), 1)
-        self.assertNotIn('href="#"', privacy)
+            self.assertNotIn('href="#"', html)
+
+    def test_no_download_link_until_there_is_a_url(self):
+        with patch.object(build, "DOWNLOAD_URL", ""):
+            html = build.render("en", "index", self.text)
+        self.assertIn('<span class="soon">Coming soon</span>', html)
+        self.assertNotIn('<a class="download"', html)
+
+    def test_download_link_replaces_coming_soon(self):
+        with patch.object(build, "DOWNLOAD_URL", "https://example.com/?a=1&b=2"):
+            html = build.render("en", "index", self.text)
+        self.assertIn('<a class="download" href="https://example.com/?a=1&amp;b=2">Download</a>', html)
+        self.assertNotIn('<span class="soon">', html)
 
 
 class LanguageTests(unittest.TestCase):
